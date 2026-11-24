@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm run demo)",
+      "Bash(npm run verificar-fuentes)",
+      "Bash(node pruebas/pruebas.js)",
+      "Bash(node herramientas/*)"
+    ],
+    "deny": [
+      "Read(./.env)"
+    ]
+  }
+}

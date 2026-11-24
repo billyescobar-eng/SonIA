@@ -1,0 +1,21 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pruebas del chatbot
+        run: npm test
+      - name: Las cifras de la base de conocimiento están en las fuentes
+        run: npm run verificar-cifras
+      - name: La demo se compila
+        run: npm run demo

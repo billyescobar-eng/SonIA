@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SonIA · Prueba del chatbot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   sobrio, de comité: una prueba que se puede tocar, hablar y escuchar
+   IDEA    un banco de pruebas: el teléfono a la izquierda, el tablero del evaluador a la derecha
+   PICTURE el teléfono con la conversación real (texto, listas, infografías y voz) ocupa el primer pantallazo
+   COLOUR  colores globales de prebel.com: azul noche #072B3A, primario #40637D, celeste #73C1D7, coral #F0907E, arena #E3DED8, texto #55606B
+   TYPE    Acid Grotesk en el sitio de Prebel (licenciada); aquí Hanken Grotesk como sustituto. LAYOUT: título arriba, prueba 2/3, tablero 1/3 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#061f2a);--bg2:light-dark(#f5f3f0,#0a2a38);--ink:light-dark(#072B3A,#eef3f5);--mut:light-dark(#55606B,#a9b8c0);
+ --rule:light-dark(#E3DED8,#1c4153);--pri:light-dark(#40637D,#73C1D7);--pri-ink:light-dark(#ffffff,#072B3A);--noche:#072B3A;--coral:#F0907E;--celeste:#73C1D7;--arena:#E3DED8;
+ --chat:light-dark(#efebe6,#082634);--in:light-dark(#ffffff,#123a4b);--out:light-dark(#dcecf3,#1d5068);--warn:light-dark(#8a4a3c,#f6b6a8);--warnbg:light-dark(#fbe6e1,#3a2520);--accbg:light-dark(#e6eff4,#103446)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+button,input{font-family:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Hanken Grotesk',Arial,sans-serif;overflow-x:clip}
+body.grande{font-size:19px}
+body.grande .b{font-size:18px}
+h1,h2{font-weight:800;line-height:1.06;text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,4.2vw,50px)}h2{font-size:clamp(24px,2.6vw,32px)}
+.band{padding:clamp(24px,3.5vw,56px) max(5vw,16px)}
+.hero{background:var(--noche);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;background:#40637D;opacity:.45;pointer-events:none}
+.hero h1{color:#fff;max-width:26ch;position:relative;z-index:1}
+.hero .lede{color:var(--arena);position:relative;z-index:1}
+.hero .pill{color:var(--celeste);position:relative;z-index:1}.hero .pill b{color:#fff}
+.stripe{height:8px;background:var(--coral)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;max-width:64ch;margin:14px 0 0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:14px}
+.bench{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+/* teléfono */
+.phone{border:1px solid var(--rule);border-radius:34px;padding:10px;background:var(--bg2);box-shadow:0 18px 40px -24px rgba(7,43,58,.45)}
+.screen{border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:min(740px,80vh);min-height:540px;background:var(--chat);position:relative}
+.bar{background:#40637D;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 14px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--coral);color:var(--noche);display:grid;place-items:center;font-weight:800}
+.bar small{display:block;opacity:.85;font-size:12.5px}
+.bar button{margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;font:600 13px 'Hanken Grotesk',Arial,sans-serif;padding:6px 10px;cursor:pointer;min-height:34px}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
+.b{max-width:86%;padding:8px 10px 6px;border-radius:10px;font-size:15px;line-height:1.45;box-shadow:0 1px 1px rgba(7,43,58,.08);overflow-wrap:anywhere}
+.b.in{background:var(--in);align-self:flex-start;border-top-left-radius:3px}
+.b.out{background:var(--out);align-self:flex-end;border-top-right-radius:3px}
+.b .t{display:block;text-align:right;font-size:11px;color:var(--mut);margin-top:2px}
+.b a{color:var(--pri)}
+.b i{color:var(--mut)}
+.b.img{padding:4px 4px 6px}
+.b.img img{display:block;width:100%;border-radius:8px;cursor:zoom-in;background:#fff}
+.b.img .cap{padding:6px 6px 0;font-size:13.5px;color:var(--mut);max-height:4.6em;overflow:hidden}
+.voz{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-bottom:2px}
+.acts{display:flex;flex-direction:column;gap:4px;align-self:flex-start;max-width:86%;width:86%}
+.acts button{background:var(--in);color:var(--pri);border:0;border-radius:10px;padding:10px;font:700 14.5px 'Hanken Grotesk',Arial,sans-serif;cursor:pointer;min-height:44px;box-shadow:0 1px 1px rgba(7,43,58,.08)}
+.acts button:disabled{opacity:.5;cursor:default}
+.typing{align-self:flex-start;background:var(--in);border-radius:10px;padding:10px 14px;display:flex;gap:4px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bl 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.compose{display:flex;gap:6px;padding:8px;background:var(--bg2)}
+.compose input{flex:1;border:1px solid var(--rule);border-radius:22px;padding:10px 14px;font:16px 'Hanken Grotesk',Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.round{width:44px;height:44px;border-radius:50%;border:0;background:#40637D;color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.round svg{width:20px;height:20px}
+.round.mic{background:var(--coral);color:var(--noche)}
+.round.mic.on{animation:pulso 1.1s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(240,144,126,.7)}100%{box-shadow:0 0 0 12px rgba(240,144,126,0)}}
+input:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.sheet{position:absolute;inset:auto 0 0 0;background:var(--bg);border-radius:18px 18px 0 0;max-height:80%;overflow-y:auto;transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(7,43,58,.3);z-index:3}
+.sheet.on{transform:none}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--rule);font-weight:700;position:sticky;top:0;background:var(--bg)}
+.sheet header button{border:0;background:transparent;font-size:24px;color:var(--mut);cursor:pointer;width:44px;height:44px}
+.sheet h4{margin:12px 16px 4px;font-size:12.5px;color:var(--pri);font-weight:700}
+.row{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:transparent;color:var(--ink);padding:12px 16px;cursor:pointer;font:15px 'Hanken Grotesk',Arial,sans-serif;min-height:44px}
+.row .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accbg);color:var(--pri);font-size:12.5px;font-weight:700;display:grid;place-items:center}
+.row small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.row:hover{background:var(--bg2)}
+.shade{position:absolute;inset:0;background:rgba(7,43,58,.3);opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
+.shade.on{opacity:1;pointer-events:auto}
+.zoom{position:fixed;inset:0;background:rgba(7,43,58,.85);display:none;place-items:center;z-index:10;padding:16px;cursor:zoom-out}
+.zoom.on{display:grid}
+.zoom img{max-width:min(560px,100%);max-height:94vh;border-radius:10px;background:#fff}
+/* tablero */
+.panel{display:flex;flex-direction:column;gap:26px}
+.panel h3{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.tog{border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:22px;padding:8px 14px;font:600 14px 'Hanken Grotesk',Arial,sans-serif;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:8px}
+.seg button[aria-pressed=true],.tog[aria-pressed=true]{background:#40637D;border-color:#40637D;color:#fff}
+.tog svg{width:16px;height:16px}
+.hint{font-size:13.5px;color:var(--mut);margin:8px 0 0}
+.hint.warn{color:var(--warn);background:var(--warnbg);padding:8px 12px;border-radius:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.step{text-align:left;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;font:14px/1.35 'Hanken Grotesk',Arial,sans-serif;min-height:64px}
+.step b{display:block;font-weight:700;margin-bottom:2px}
+.step span{color:var(--mut);font-size:13px}
+.step:hover{border-color:var(--pri)}
+.step.done{border-color:var(--pri);background:var(--accbg)}
+.step.nuevo b::after{content:'nuevo';margin-left:6px;font-size:11px;font-weight:700;color:var(--noche);background:var(--coral);border-radius:8px;padding:1px 6px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:3px solid var(--noche)}
+:root[data-theme=dark] .kpis{border-top-color:var(--celeste)}
+.kpi{padding:10px 8px 0 0}
+.kpi b{display:block;font-size:clamp(26px,3vw,36px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;color:var(--pri)}
+.kpi span{font-size:12.5px;color:var(--mut)}
+.trace{border-left:4px solid var(--coral);padding:4px 0 4px 14px;font-size:14.5px}
+.trace dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 10px;margin:0}
+.trace dt{color:var(--mut)}.trace dd{margin:0}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12.5px;font-weight:700;background:var(--accbg);color:var(--pri)}
+.badge.media,.badge.baja{background:var(--warnbg);color:var(--warn)}
+.empty{color:var(--mut);font-size:14.5px}
+.alt{background:var(--bg2)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:24px}
+.node{position:relative;padding:18px 18px 18px 0;border-top:3px solid #40637D}
+.node:not(:last-child)::after{content:'';position:absolute;top:-8px;right:10px;border:6px solid transparent;border-left:10px solid #40637D}
+.node b{display:block;font-size:16px;margin-bottom:4px}
+.node p{margin:0;font-size:14.5px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:28px}
+.cols h3{font-size:17px;margin:0 0 8px}
+.cols ul{margin:0;padding-left:18px;color:var(--mut);font-size:15px}
+.cols li{margin-bottom:6px}
+.note{font-size:13px;color:var(--mut);margin-top:24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:980px){.bench{grid-template-columns:minmax(0,1fr)}.phone{max-width:420px;width:100%;margin:0 auto}.flow{grid-template-columns:minmax(0,1fr)}.node::after{display:none}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.screen{height:72vh}}
+@media(prefers-reduced-motion:reduce){.typing span,.round.mic.on{animation:none}.sheet{transition:none}.msgs{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section class="band hero">
+ <div class="wrap top">
+  <div style="flex:1 1 680px">
+   <h1>SonIA responde con los documentos de Gestión Humana, por texto, imagen o voz</h1>
+   <p class="lede">Prueba del motor conversacional de Prebel en el formato de WhatsApp. Escriba o hable como lo haría un colaborador, o use la prueba guiada: cada respuesta muestra su fuente, su confianza y a quién acudir.</p>
+  </div>
+  <p class="pill">Base de conocimiento <b id="kbv"></b> · <b id="ntemas"></b> temas · <b id="ninf"></b> infografías</p>
+ </div>
+</section>
+<div class="stripe"></div>
+
+<section class="band">
+ <div class="wrap bench">
+  <div class="phone" aria-label="Simulación de la conversación">
+   <div class="screen">
+    <div class="bar"><div class="av" aria-hidden="true">S</div><div><b>SonIA · Gestión Humana</b><small>Asistente de Prebel · vista previa</small></div><button id="reset" type="button">Reiniciar</button></div>
+    <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Conversación"></div>
+    <form class="compose" id="form">
+     <input id="txt" autocomplete="off" placeholder="Escribe o dicta tu pregunta" aria-label="Mensaje">
+     <button type="button" class="round mic" id="mic" aria-label="Hablar: dictar la pregunta por voz" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+     <button class="round" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
+    </form>
+    <div class="shade" id="shade"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><header><span id="sheetT"></span><button type="button" id="sheetX" aria-label="Cerrar">×</button></header><div id="sheetB"></div></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <div>
+    <h3>Grupo de personal</h3>
+    <div class="seg" id="seg"></div>
+    <p class="hint">Cambie el grupo para ver cómo la misma pregunta cambia de canal y responsable.</p>
+   </div>
+   <div>
+    <h3>Accesibilidad</h3>
+    <div class="seg">
+     <button type="button" class="tog" id="tAcc" aria-pressed="false">Modo accesible</button>
+     <button type="button" class="tog" id="tVoz" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Leer en voz alta</button>
+     <button type="button" class="tog" id="tGrande" aria-pressed="false">Texto grande</button>
+    </div>
+    <p class="hint" id="vozNota">Modo accesible: opciones numeradas, respuesta por número o por voz, e infografías descritas en texto.</p>
+   </div>
+   <div>
+    <h3>Prueba guiada para el comité</h3>
+    <div class="steps" id="steps"></div>
+   </div>
+   <div>
+    <h3>Lo que pasó en esta prueba</h3>
+    <div class="kpis" id="kpis"></div>
+   </div>
+   <div>
+    <h3>Trazabilidad de la última respuesta</h3>
+    <div class="trace" id="trace"><p class="empty">Aún no hay respuestas. Empiece por "Primer contacto".</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Cómo funciona y qué falta para llevarlo a WhatsApp</h2>
+  <div class="flow">
+   <div class="node"><b>Colaborador</b><p>Escribe o envía una nota de voz por WhatsApp, con sus palabras o con el menú.</p></div>
+   <div class="node"><b>Servidor local de Prebel</b><p>Recibe el mensaje de Meta, valida su firma y transcribe la voz sin enviarla a terceros.</p></div>
+   <div class="node"><b>Motor SonIA</b><p>Identifica el grupo de personal, busca el tema, aclara si hay duda y decide si deriva.</p></div>
+   <div class="node"><b>Base de conocimiento</b><p>Respuestas e infografías tomadas de los documentos oficiales, con fuente.</p></div>
+   <div class="node"><b>Respuesta</b><p>Texto, listas, botones, infografía con descripción y, si se pidió, nota de voz.</p></div>
+  </div>
+  <div class="cols">
+   <div><h3>Lo que demuestra la prueba</h3><ul><li>No inventa: fuera de los documentos usa el mensaje oficial y da un contacto.</li><li>Adapta canal y responsable al grupo de personal.</li><li>Resume beneficios y créditos en infografías con la identidad de Prebel.</li><li>Atiende a personas con discapacidad visual: números, voz y descripciones.</li></ul></div>
+   <div><h3>Ya construido</h3><ul><li>Motor conversacional independiente del canal.</li><li>Adaptador a WhatsApp Cloud API: texto, listas, botones, imágenes y audio.</li><li>Generador de 6 infografías con texto alternativo.</li><li>Voz local: transcripción y lectura con motores instalados en el servidor.</li></ul></div>
+   <div><h3>Para pasar a producción</h3><ul><li>Cerrar las 12 brechas críticas con las áreas.</li><li>Número de WhatsApp Business y app aprobada en Meta.</li><li>Instalar en el servidor los motores de voz y el convertidor de imágenes.</li><li>Política de datos y prueba con usuarios con discapacidad visual.</li></ul></div>
+  </div>
+  <p class="note">Contenido de prueba basado en: Creditos_Prebel_20260310.md, Vinculación_y_nomina_20260310.md, Auxilios_y_beneficios_Prebel_20260310.md y Glosario_Business_Partner_20260922.md. Colores tomados de prebel.com; la tipografía del sitio (Acid Grotesk) se sustituye por Hanken Grotesk. Los valores en SMLMV y en pesos deben validarse antes de publicar.</p>
+ </div>
+</section>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Infografía ampliada"><img id="zoomImg" alt=""></div>
+
+<script>
+/*
+ * SonIA · Datos de las infografías
+ * ------------------------------------------------------------
+ * Cada cifra y texto sale de los documentos fuente; no se agregan datos.
+ * tipo: 'tarjetas' (cifras destacadas), 'tabla' (comparación) o 'pasos' (procedimiento).
+ * tema: tema de la base de conocimiento desde el que se ofrece la infografía.
+ */
+(function (root) {
+  'use strict';
+  var INFOGRAFIAS = [
+    {
+      id: 'inf_auxilios_educativos', tema: 'aux_educativo',
+      titulo: 'Auxilio educativo', subtitulo: 'Bono de desarrollo para ti y tus hijos', tipo: 'tarjetas',
+      items: [
+        { valor: '$497.000', etiqueta: 'Primaria y preescolar', detalle: 'al año' },
+        { valor: '$568.000', etiqueta: 'Secundaria', detalle: 'al año' },
+        { valor: '$215.000', etiqueta: 'Técnicos', detalle: 'por semestre' },
+        { valor: '$282.000', etiqueta: 'Tecnología', detalle: 'por semestre' },
+        { valor: '$298.000', etiqueta: 'Universidad', detalle: 'por semestre' },
+        { valor: '$553.000', etiqueta: 'Educación especial', detalle: 'al año, hijos con discapacidad' }
+      ],
+      destacado: 'Se paga 50 % en febrero y 50 % en julio. Debes tener vinculación directa en la fecha del pago.',
+      fuente: 'Auxilios_y_beneficios_Prebel_20260310.md',
+      nota: 'Valores en validación: el documento no indica el año de vigencia.'
+    },
+    {
+      id: 'inf_salud_familia', tema: 'aux_visual',
+      titulo: 'Beneficios de salud y familia', subtitulo: 'Para ti y tu grupo familiar', tipo: 'tarjetas',
+      items: [
+        { valor: '$332.000', etiqueta: 'Visual u odontológico', detalle: '1 vez al año, tú y tu familia' },
+        { valor: '$332.000', etiqueta: 'Auxilio de salud mental', detalle: '1 vez al año, para tus familiares' },
+        { valor: '45 min', etiqueta: 'Desahogadero', detalle: 'gratis, presencial, 1 vez al mes' },
+        { valor: 'Hasta 5', etiqueta: 'Sesiones Red de amor', detalle: 'línea 604 3607080, opción 3' },
+        { valor: '$418.000', etiqueta: 'Nacimiento o adopción', detalle: 'hasta 3 hijos' },
+        { valor: '7 días', etiqueta: 'Permiso por matrimonio', detalle: 'calendario y remunerados' }
+      ],
+      destacado: 'Bienestar y RSE: Stefanny Pulgarín, 3104057760.',
+      fuente: 'Auxilios_y_beneficios_Prebel_20260310.md',
+      nota: 'Está en validación si el auxilio de salud mental también cubre al colaborador.'
+    },
+    {
+      id: 'inf_creditos', tema: 'credito_contacto',
+      titulo: 'Créditos para colaboradores', subtitulo: 'Educación, salud, mascotas y vivienda', tipo: 'tabla',
+      columnas: ['Línea', 'Monto máximo', 'Interés', 'Plazo', 'Aprobación'],
+      anchos: [300, 180, 130, 150, 240],
+      filas: [
+        ['Educación o computador', '2 SMLMV', '0 %', '12 meses', 'Hasta 2 semanas hábiles'],
+        ['Casos especiales de salud', '2 SMLMV', '0 %', '12 meses', 'Hasta 2 semanas hábiles'],
+        ['Calamidad de mascotas', '2 SMLMV', '0 %', '12 meses', 'Hasta 1 semana hábil'],
+        ['Compra de vivienda', '50 SMLMV', '6 % EA', '15 años', 'Según el caso']
+      ],
+      destacado: 'Solicítalos con Stefanny Pulgarín, Analista de Bienestar y RSE, 3104057760.',
+      fuente: 'Creditos_Prebel_20260310.md',
+      nota: 'Montos en SMLMV. La antigüedad exigida por cada línea está en validación.'
+    },
+    {
+      id: 'inf_vivienda', tema: 'credito_vivienda',
+      titulo: 'Crédito de vivienda', subtitulo: 'Cinco destinaciones', tipo: 'tabla',
+      columnas: ['Destinación', 'Monto máximo', 'Interés', 'Plazo'],
+      anchos: [400, 220, 200, 180],
+      filas: [
+        ['Compra de vivienda o lote', '50 SMLMV', '6 % EA', '15 años'],
+        ['Reforma de vivienda', '5 SMLMV', '6 % EA', '3 años'],
+        ['Calamidad habitacional', '5 SMLMV', '0 %', '3 años'],
+        ['Legalización del inmueble', '7 SMLMV', '6 % EA', '3 años'],
+        ['Impuesto predial', '5 SMLMV', '6 % EA', '3 años']
+      ],
+      destacado: 'Ingresos hasta 6 SMLMV y más de 6 meses de antigüedad, salvo calamidad habitacional. Lo estudia el Comité de Crédito.',
+      fuente: 'Creditos_Prebel_20260310.md', nota: null
+    },
+    {
+      id: 'inf_cesantias', tema: 'cesantias',
+      titulo: 'Retiro de cesantías', subtitulo: 'Dos caminos según el motivo', tipo: 'pasos',
+      pasos: [
+        { titulo: 'Motivos que tramita Prebel', texto: 'Compra de vivienda, reforma, impuesto predial, crédito hipotecario y gastos notariales (solo escrituras).' },
+        { titulo: 'Prepara los documentos', texto: 'Carta a Gestión Humana con el motivo y qué cesantías retiras, firmada y con teléfono, más los soportes del motivo.' },
+        { titulo: 'Envíalos', texto: 'Escaneados a lucia.mejias@prebel.com.co y en físico a nómina. Dudas: WhatsApp 3104589490.' },
+        { titulo: 'Para estudio, ve a tu fondo', texto: 'El fondo gira directamente a la institución educativa. En este caso Prebel no es intermediario.' }
+      ],
+      fuente: 'Vinculación_y_nomina_20260310.md', nota: null
+    },
+    {
+      id: 'inf_contactos', tema: null,
+      titulo: '¿A quién acudo?', subtitulo: 'Contactos de Gestión Humana', tipo: 'tabla',
+      columnas: ['Tema', 'Contacto'],
+      anchos: [440, 560],
+      filas: [
+        ['Créditos y auxilios', 'Stefanny Pulgarín, 3104057760'],
+        ['Nómina administrativa', 'Michell Román, 3147710112, y Shirley Silgado'],
+        ['Nómina operativa', 'Angela Quintero, 3234830720, y Yasmín Yepes'],
+        ['Nómina impulso y mercadeo', 'Lucía Mejía, WhatsApp 3104589490'],
+        ['Vacaciones impulso y mercadeo', 'Linda Salamanca, 3102150234'],
+        ['Business Partner Sede Productora y Rionegro', 'Nathalia León'],
+        ['Business Partner Sede Comercial y fuera de sede', 'Laura Jaramillo']
+      ],
+      fuente: 'Vinculación_y_nomina · Auxilios_y_beneficios · Glosario_Business_Partner', nota: null
+    }
+  ];
+  if (typeof module !== 'undefined' && module.exports) { module.exports = INFOGRAFIAS; }
+  else { root.SONIA_INFOGRAFIAS = INFOGRAFIAS; }
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+/*
+ * SonIA · Base de conocimiento del MVP
+ * ------------------------------------------------------------
+ * Cada respuesta resume, sin agregar condiciones, el documento fuente:
+ *   CRE = Creditos_Prebel_20260310.md
+ *   NOM = Vinculación_y_nomina_20260310.md
+ *   AUX = Auxilios_y_beneficios_Prebel_20260310.md
+ *   GLO = Glosario_Business_Partner_20260922.md
+ *   INS = Instrucciones_Tono_Ejemplos_Restricciones.md
+ *
+ * Formato de texto: el de WhatsApp (*negrita*, _cursiva_, saltos de línea).
+ * Límites de WhatsApp que respeta este archivo:
+ *   - título de fila de lista: 24 caracteres
+ *   - descripción de fila: 72 caracteres
+ *   - máximo 10 filas por lista
+ *
+ * Campos de un tema:
+ *   id, categoria, titulo, descripcion, claves (para la búsqueda),
+ *   respuesta: texto, u objeto por nómina
+ *     { administrativa, operativa, impulso, practicante, comun_antes, comun_despues }
+ *   fuente, responsable, confianza ('alta' | 'media' | 'baja'),
+ *   validar: null o texto de la validación pendiente (se muestra al usuario),
+ *   seguimiento: ids de temas relacionados,
+ *   escalar: true si el caso debe pasar a una persona.
+ */
+(function (root) {
+  'use strict';
+
+  var contactos = {
+    stefanny: { nombre: 'Stefanny Pulgarín Correa', cargo: 'Analista de Bienestar y RSE', tel: '3104057760', correo: 'stefanny.pulgarin@prebel.com.co' },
+    michell: { nombre: 'Michell Román', cargo: 'Asistente Gestión Humana', tel: '3147710112', correo: 'michell.roman@prebel.com.co' },
+    angela: { nombre: 'Angela Quintero', cargo: 'Nómina operativa', tel: '3234830720', correo: 'Angela.quintero@prebel.com.co' },
+    lucia: { nombre: 'Lucía Mejía', cargo: 'Nómina impulso y mercadeo', whatsapp: '3104589490', correo: 'lucia.mejias@prebel.com.co' },
+    shirley: { nombre: 'Shirley Silgado', cargo: 'Nómina administrativa', correo: 'Shirley.silgado@prebel.com.co' },
+    yasmin: { nombre: 'Yasmín Yepes', cargo: 'Nómina operativa', correo: 'Yasmin.yepes@prebel.com.co' },
+    linda: { nombre: 'Linda Salamanca', cargo: 'Vacaciones impulso y mercadeo', tel: '3102150234', correo: 'linda.salamanca@prebel.com.co' },
+    nathalia: { nombre: 'Nathalia León', cargo: 'Business Partner · Sede Productora y Sede Rionegro' },
+    laura: { nombre: 'Laura Jaramillo', cargo: 'Business Partner · Sede Comercial y personal fuera de sede' }
+  };
+
+  var nominas = [
+    { id: 'administrativa', titulo: 'Administrativo', descripcion: 'Personal administrativo' },
+    { id: 'operativa', titulo: 'Operativo', descripcion: 'Personal operativo' },
+    { id: 'impulso', titulo: 'Impulso y mercadeo', descripcion: 'Mercaconsultoras, consultoras y transferencistas' },
+    { id: 'practicante', titulo: 'Practicante', descripcion: 'Estudiantes en práctica' }
+  ];
+
+  var categorias = [
+    { id: 'nomina', titulo: 'Trámites del día a día', descripcion: 'Certificados, vacaciones, incapacidades, seguridad social',
+      temas: ['certificado', 'vacaciones', 'incapacidad', 'seguridad_social', 'actualizar_datos'] },
+    { id: 'afiliaciones', titulo: 'Afiliaciones y cesantías', descripcion: 'Cesantías, EPS, caja de compensación, traslados',
+      temas: ['cesantias', 'eps_beneficiarios', 'caja_beneficiarios', 'traslado_eps', 'traslado_colpensiones'] },
+    { id: 'creditos', titulo: 'Créditos', descripcion: 'Préstamos sin intereses y para vivienda',
+      temas: ['credito_educacion', 'credito_salud', 'credito_mascotas', 'credito_vivienda', 'credito_reglas', 'credito_contacto'] },
+    { id: 'auxilios', titulo: 'Auxilios y beneficios', descripcion: 'Educación, salud, nacimiento, matrimonio',
+      temas: ['aux_educativo', 'aux_visual', 'aux_nacimiento', 'aux_matrimonio', 'salud_mental', 'aux_contacto'] },
+    { id: 'liderazgo', titulo: 'Permisos y apoyo', descripcion: 'Permisos, tu Business Partner, accidentes de trabajo',
+      temas: ['permisos', 'mi_bp', 'accidente'] },
+    { id: 'momentos', titulo: 'Momentos especiales', descripcion: 'Tuve un hijo, me caso, voy a comprar casa',
+      temas: ['momento_hijo', 'momento_matrimonio', 'momento_casa'] }
+  ];
+
+  var temas = [
+    /* ===================== NÓMINA ===================== */
+    {
+      id: 'certificado', categoria: 'nomina', titulo: 'Certificado laboral',
+      descripcion: 'Cómo pedirlo o descargarlo según tu grupo',
+      claves: ['certificado laboral', 'carta laboral', 'constancia laboral', 'certificado de trabajo', 'certificacion laboral', 'certificado', 'constancia'],
+      respuesta: {
+        administrativa: 'Puedes descargarlo en la *Prebelnet*, opción *certificado laboral*.\n\nSi no tienes habilitada la opción, comunícate con la mesa de servicios.\n\nSi necesitas un certificado *con funciones*, solicítalo a Michell Román:\nCorreo: michell.roman@prebel.com.co\nCelular: 3147710112',
+        operativa: 'Envía estos datos a *Angela Quintero*:\n• Nombre completo\n• Número de cédula\n• Correo electrónico\n• Celular\n• Entidad o persona a la que va dirigido\n\n_Importante:_ el certificado no puede ir dirigido "a quien pueda interesar".\n\nCorreo: Angela.quintero@prebel.com.co\nCelular: 3234830720',
+        impulso: 'Envía estos datos a *Michell Román*:\n• Nombre completo\n• Número de cédula\n• Correo electrónico\n• Celular\n\nCorreo: michell.roman@prebel.com.co\nCelular: 3147710112'
+      },
+      fuente: 'NOM · 1. Certificados laborales', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'vacaciones', categoria: 'nomina', titulo: 'Días de vacaciones',
+      descripcion: 'Dónde consultar tus días disponibles',
+      claves: ['vacaciones', 'dias de vacaciones', 'cuantos dias tengo', 'dias disponibles', 'descanso'],
+      respuesta: {
+        administrativa: 'Ingresa a la *Prebelnet* y da clic en *solicitud de vacaciones*. Al lado de tu nombre aparecen los días disponibles.',
+        operativa: 'El área de nómina reporta cada quincena el pasivo de vacaciones a jefes, coordinadores y líderes. Consulta tus días disponibles *con tu jefe, coordinador o líder*.',
+        impulso: 'Consulta tus días disponibles con *Linda Salamanca*:\nCorreo: linda.salamanca@prebel.com.co\nCelular: 3102150234'
+      },
+      fuente: 'NOM · 7. Días de vacaciones', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'incapacidad', categoria: 'nomina', titulo: 'Reportar incapacidad',
+      descripcion: 'Plazo y canal para enviar tu incapacidad',
+      claves: ['incapacidad', 'incapacitado', 'incapacitada', 'incapacitaron', 'me incapacitaron', 'enviar incapacidad', 'reportar incapacidad', 'licencia medica'],
+      respuesta: {
+        comun_antes: 'Debes hacerla llegar a la compañía *máximo 5 días hábiles* después del evento que originó la incapacidad.\n\n• Prebel solo acepta incapacidades expedidas por la ARL, EPS o IPS autorizadas, por medio de transcripción.\n• Si no se entrega dentro de los 30 días siguientes a la fecha de inicio, la empresa puede no reconocerla ni pagarla, y la ausencia se considera injustificada.\n• Puedes solicitar una prórroga o justificación; la evalúa la Gerencia de Gestión Humana.\n\n*Cómo enviarla:*',
+        administrativa: 'Ingresa a la *Prebelnet* y, en la pantalla de inicio, da clic en *Reportes de incapacidades*.',
+        operativa: 'Envíala al correo *incapacidades@prebel.com.co*.',
+        impulso: 'Envíala al correo *lucia.mejias@prebel.com.co* o al WhatsApp *310 4589490*.'
+      },
+      fuente: 'NOM · 8. Incapacidades', responsable: 'Nómina', confianza: 'baja',
+      validar: 'El plazo está en validación con Nómina: el documento de auxilios pide presentar el certificado en 3 días hábiles para el auxilio de incapacidad.'
+    },
+    {
+      id: 'seguridad_social', categoria: 'nomina', titulo: 'Pago seguridad social',
+      descripcion: 'Comprobante mensual de aportes',
+      claves: ['seguridad social', 'planilla', 'aportes', 'comprobante de pago', 'pila', 'soporte de pago'],
+      respuesta: 'Desde noviembre de 2024, cada mes te llega al correo registrado (corporativo o personal) el comprobante de pago de seguridad social. El remitente es *seguridadsocial@enlace.com.co*.\n\nPara descargar el certificado, ingresa a este enlace, escribe tu número de cédula y elige el periodo de cotización:\nhttps://www.suaporte.com.co/Web/faces/pages/comprobantes/consultadirecta/consultaDirectaLogin.xhtml',
+      fuente: 'NOM · 9. Soporte de pago seguridad social', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'actualizar_datos', categoria: 'nomina', titulo: 'Actualizar mis datos',
+      descripcion: 'Formulario para todos los empleados',
+      claves: ['actualizar datos', 'actualizacion de datos', 'cambiar direccion', 'cambiar telefono', 'actualizar mis datos', 'mis datos'],
+      respuesta: 'Actualiza tus datos en este formulario. Aplica para todos los empleados; tiene máximo 51 preguntas y toma máximo 10 minutos:\nhttps://forms.office.com/pages/responsepage.aspx?id=p9cTIgLizUuidV5_Y-2AMjiCkwIQ9xpJqeG_WtnqK5VUQTNRTTdGQ01VRVk0WUVHRzFOUVFTSzE2Ui4u&origin=lprLink',
+      fuente: 'NOM · 11. Actualización de datos', responsable: 'Gestión Humana', confianza: 'alta', validar: null
+    },
+
+    /* ===================== AFILIACIONES ===================== */
+    {
+      id: 'cesantias', categoria: 'afiliaciones', titulo: 'Retiro de cesantías',
+      descripcion: 'Motivos y requisitos para retirarlas',
+      claves: ['cesantias', 'retirar cesantias', 'sacar cesantias', 'retiro de cesantias'],
+      respuesta: 'Prebel tramita el retiro de cesantías para estos motivos: compra de vivienda, reforma de vivienda, pago de impuesto predial, pago de crédito hipotecario y gastos notariales (solo escrituras).\n\nPara *estudio*, el trámite se hace directamente con el fondo de cesantías.\n\nElige el motivo para ver los requisitos.',
+      fuente: 'NOM · 2. Requisitos retiro de cesantías', responsable: 'Nómina', confianza: 'alta', validar: null,
+      seguimiento: ['ces_compra', 'ces_reforma', 'ces_predial', 'ces_hipoteca', 'ces_notariales', 'ces_estudio']
+    },
+    {
+      id: 'ces_compra', categoria: 'afiliaciones', titulo: 'Cesantías: compra',
+      descripcion: 'Retiro para comprar vivienda', oculto: true,
+      claves: ['cesantias compra de vivienda', 'cesantias para comprar casa', 'cesantias comprar vivienda', 'cesantias compra'],
+      respuesta: '*Retiro de cesantías por compra de vivienda*\n• Carta dirigida a Gestión Humana con el motivo y qué cesantías deseas retirar (las causadas en el fondo y/o las del presente año), firmada y con número de contacto.\n• Promesa de compraventa firmada en notaría.\n• Certificado del inmueble o matrícula inmobiliaria (no debe superar el mes de vigencia).\n\nEnvía la documentación escaneada a *lucia.mejias@prebel.com.co* y también en físico a nómina.\nDudas: WhatsApp 3104589490.',
+      fuente: 'NOM · 2. Cesantías · Compra de vivienda', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'ces_reforma', categoria: 'afiliaciones', titulo: 'Cesantías: reforma',
+      descripcion: 'Retiro para reformar vivienda', oculto: true,
+      claves: ['cesantias reforma', 'cesantias para reformar', 'cesantias remodelar'],
+      respuesta: '*Retiro de cesantías por reforma de vivienda*\n• Carta dirigida a Gestión Humana con el motivo y qué cesantías deseas retirar, firmada y con número de contacto.\n• Impuesto predial vigente a nombre del empleado. Si está a nombre del cónyuge, fotocopia del registro civil de matrimonio; si estás en unión libre, declaración extrajuicio actualizada.\n• Cotizaciones a nombre del empleado.\n• Foto del lugar a remodelar.\n• Si requieres un oficial de obra: cotización, inscripción en cámara de comercio (RUT) y cuenta de cobro con firma autenticada en notaría.\n\nEnvía la documentación escaneada a *lucia.mejias@prebel.com.co* y en físico a nómina.\nDudas: WhatsApp 3104589490.',
+      fuente: 'NOM · 2. Cesantías · Reforma de vivienda', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'ces_predial', categoria: 'afiliaciones', titulo: 'Cesantías: predial',
+      descripcion: 'Retiro para pagar impuesto predial', oculto: true,
+      claves: ['cesantias predial', 'cesantias impuesto predial', 'predial'],
+      respuesta: '*Retiro de cesantías por pago de impuesto predial*\n• Carta dirigida a Gestión Humana con el motivo y qué cesantías deseas retirar, firmada y con número de contacto.\n• Factura del impuesto predial a nombre del empleado. Si está a nombre del cónyuge, fotocopia del registro civil de matrimonio; si estás en unión libre, declaración extrajuicio actualizada.\n\nEnvía la documentación escaneada a *lucia.mejias@prebel.com.co* y en físico a nómina.\nDudas: WhatsApp 3104589490.',
+      fuente: 'NOM · 2. Cesantías · Pago de impuesto predial', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'ces_hipoteca', categoria: 'afiliaciones', titulo: 'Cesantías: hipoteca',
+      descripcion: 'Retiro para pagar crédito hipotecario', oculto: true,
+      claves: ['cesantias hipoteca', 'cesantias credito hipotecario'],
+      respuesta: '*Retiro de cesantías por pago de crédito hipotecario*\n• Carta dirigida a Gestión Humana con el motivo y qué cesantías deseas retirar, firmada y con número de contacto.\n• Certificado de la deuda con la entidad, a nombre del empleado. Si está a nombre del cónyuge, fotocopia del registro civil de matrimonio; si estás en unión libre, declaración extrajuicio actualizada.\n\nEnvía la documentación escaneada a *lucia.mejias@prebel.com.co* y en físico a nómina.\nDudas: WhatsApp 3104589490.',
+      fuente: 'NOM · 2. Cesantías · Pago de crédito hipotecario', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'ces_notariales', categoria: 'afiliaciones', titulo: 'Cesantías: notariales',
+      descripcion: 'Retiro para gastos notariales de escrituras', oculto: true,
+      claves: ['cesantias gastos notariales', 'cesantias escrituras', 'cesantias notaria', 'escrituras', 'escritura'],
+      respuesta: '*Retiro de cesantías por gastos notariales (solo escrituras)*\n• Carta dirigida a Gestión Humana con el motivo y qué cesantías deseas retirar, firmada y con número de contacto.\n• Liquidación notarial de los gastos.\n\nEnvía la documentación escaneada a *lucia.mejias@prebel.com.co* y en físico a nómina.\nDudas: WhatsApp 3104589490.',
+      fuente: 'NOM · 2. Cesantías · Gastos notariales', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'ces_estudio', categoria: 'afiliaciones', titulo: 'Cesantías: estudio',
+      descripcion: 'Se tramita directo con el fondo', oculto: true,
+      claves: ['cesantias estudio', 'cesantias para estudiar', 'cesantias universidad', 'cesantias matricula'],
+      respuesta: '*Cesantías para estudio*\nEn este caso Prebel no es intermediario. Debes ir personalmente al fondo; el fondo gira directamente a la entidad educativa y descuenta el anticipo de tu saldo.\n\nLleva:\n• Fotocopia legible del documento de identificación.\n• Recibo de matrícula o certificación de la institución educativa.\n• Si es para tu cónyuge: registro civil de matrimonio, o declaración extrajuicio actualizada si están en unión libre.\n• Si es para tus hijos: registro civil de nacimiento.',
+      fuente: 'NOM · 2. Cesantías · Estudio', responsable: 'Fondo de cesantías', confianza: 'alta', validar: null
+    },
+    {
+      id: 'eps_beneficiarios', categoria: 'afiliaciones', titulo: 'Beneficiarios en EPS',
+      descripcion: 'A quién puedes incluir y cómo hacerlo',
+      claves: ['incluir en la eps', 'beneficiario eps', 'afiliar a la eps', 'inclusion eps', 'meter en la eps', 'afiliar a mi hijo', 'afiliar a mi esposa', 'afiliar a mi esposo', 'eps sura', 'eps'],
+      respuesta: {
+        comun_antes: 'Puedes tener como beneficiarios en la EPS:\n• Tu cónyuge o compañero(a) permanente.\n• Tus hijos o los de tu cónyuge o compañero, menores de 18 años, o entre 18 y 25 si son estudiantes y dependen económicamente de ti.\n• Hijos con incapacidad permanente.\n• Si no tienes cónyuge ni hijos a cargo, a tus padres, si dependen económicamente de ti.\n\n*Si estás en EPS Sura:*\n1. Ingresa a https://www.epssura.com/\n2. Clic en *iniciar sesión* › *Servicios en Línea Afiliados*.\n3. Crea tu cuenta o inicia sesión.\n4. Menú *Afiliaciones y Retiros* › *Formulario para ingreso de beneficiario*.\n5. Responde *Sí* en todas las preguntas de la encuesta.\n6. Ingresa el correo del cotizante, clic en *Agregar beneficiarios* y diligencia el formulario.\n7. Guarda y continúa con la firma virtual.\n8. Responde el correo que te llega con los documentos que te piden.\n9. Recibirás la confirmación de la inclusión.\n\n*Si estás en otra EPS*, comunícate con:',
+        administrativa: 'Michell Román · michell.roman@prebel.com.co · 3147710112',
+        operativa: 'Angela Quintero · Angela.quintero@prebel.com.co · 3234830720',
+        impulso: 'Michell Román · michell.roman@prebel.com.co · 3147710112'
+      },
+      fuente: 'NOM · 3. Inclusiones EPS', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'caja_beneficiarios', categoria: 'afiliaciones', titulo: 'Beneficiarios en caja',
+      descripcion: 'Inclusión en la caja de compensación',
+      claves: ['caja de compensacion', 'comfama', 'incluir en la caja', 'afiliar a la caja', 'beneficiario caja', 'caja'],
+      respuesta: {
+        comun_antes: 'Puedes tener como beneficiarios en la caja de compensación familiar:\n• Hijos menores de 18 años, e hijos estudiantes entre 18 y 23 años.\n• Hijos mayores de 18 en situación de discapacidad, e hijastros.\n• Esposo(a) o compañero(a) permanente.\n• Padres que dependan de ti y no tengan ingresos fijos (pensión o renta).\n• Hermanos huérfanos de padres que dependan de ti.\n• Padres, hijos, hijastros y hermanos con discapacidad que dependan de ti.\n\nEn *Antioquia (Comfama)* la solicitud es digital y debes adjuntar documentos según el familiar. Por ejemplo, para cónyuge: documento de identidad y declaración juramentada (unión libre) o registro civil de matrimonio. Para hijos: registro civil de nacimiento, tarjeta de identidad desde los 7 años y certificado de escolaridad entre 12 y 18 años.\n\nFormato de declaración juramentada:\nhttps://serviciosenlinea.comfama.com/Contenidos/Servicios/MarketingCloud/2024/MercadeoEmpresas/PDF/Declaracion-juramentada-Comfama.pdf\n\nPara hacer la inclusión, comunícate con:',
+        administrativa: 'Michell Román · michell.roman@prebel.com.co · 3147710112',
+        operativa: 'Angela Quintero · Angela.quintero@prebel.com.co · 3234830720',
+        impulso: 'Michell Román · michell.roman@prebel.com.co · 3147710112',
+        comun_despues: 'Si estás en otro departamento, comunícate con Michell Román · michell.roman@prebel.com.co · 3147710112.'
+      },
+      fuente: 'NOM · 4. Inclusión caja de compensación familiar', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'traslado_eps', categoria: 'afiliaciones', titulo: 'Traslado de EPS',
+      descripcion: 'Requisitos para cambiarte de EPS',
+      claves: ['traslado de eps', 'cambiar de eps', 'cambiarme de eps', 'trasladarme de eps', 'pasarme de eps', 'otra eps'],
+      respuesta: {
+        comun_antes: 'Ten en cuenta:\n• Los traslados se hacen en los *5 primeros días hábiles* de cada mes.\n• Debes haber cotizado mínimo *1 año* en tu EPS actual.\n• Si tú o tus beneficiarios están en un tratamiento médico, al ser aceptados en la nueva entidad deben comenzar desde cero.\n\nLa persona encargada te pedirá tus datos (nombre, EPS actual y a la que te trasladas, documento, fechas de expedición y nacimiento, contacto, dirección, RH) y los de tus beneficiarios.\n\n_Por seguridad, no compartas esos datos en este chat:_ envíalos directamente a:',
+        administrativa: 'Michell Román · michell.roman@prebel.com.co · 3147710112',
+        operativa: 'Angela Quintero · Angela.quintero@prebel.com.co · 3234830720',
+        impulso: 'Michell Román · michell.roman@prebel.com.co · 3147710112'
+      },
+      fuente: 'NOM · 5. Traslados EPS', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+    {
+      id: 'traslado_colpensiones', categoria: 'afiliaciones', titulo: 'Traslado a Colpensiones',
+      descripcion: 'Pasar de fondo privado a Colpensiones',
+      claves: ['colpensiones', 'fondo de pensiones', 'traslado de pension', 'trasladarme a colpensiones', 'pension publica', 'cambiar fondo de pension'],
+      respuesta: {
+        comun_antes: '1. Los traslados se hacen los *5 primeros días hábiles* del mes.\n2. Debes llevar mínimo *5 años* de afiliación en tu fondo actual.\n3. Recibe la *doble asesoría* (régimen privado y Colpensiones). Es requisito para tramitar el traslado.\n   • Fondo privado: sucursal física o línea telefónica del fondo.\n   • Colpensiones: sucursal, app, línea gratuita 018000410909, Bogotá (601) 4890909, Medellín (604) 2836090.\n4. Si decides trasladarte, entra a https://www.colpensiones.gov.co/, regístrate y usa la opción de traslado. La respuesta llega entre 5 y 10 minutos después.\n5. Envía el soporte a nómina para archivarlo en tu hoja de vida:',
+        administrativa: 'Michell.roman@prebel.com.co y Shirley.silgado@prebel.com.co',
+        operativa: 'Yasmin.yepes@prebel.com.co y Angela.quintero@prebel.com.co',
+        impulso: 'Lucia.mejias@prebel.com.co'
+      },
+      fuente: 'NOM · 6. Traslado de fondo privado a Colpensiones', responsable: 'Nómina', confianza: 'alta', validar: null
+    },
+
+    /* ===================== CRÉDITOS ===================== */
+    {
+      id: 'credito_educacion', categoria: 'creditos', titulo: 'Crédito de educación',
+      descripcion: 'Estudios o computador para estudiar, sin intereses',
+      claves: ['credito de educacion', 'credito educativo', 'prestamo para estudiar', 'credito para estudiar', 'credito computador', 'prestamo computador', 'computador para estudiar', 'prestamo universidad'],
+      respuesta: '*Crédito para educación y/o compra de computador para estudio*\nApoya estudios técnicos, tecnológicos o profesionales relacionados con las competencias de la compañía, o la compra de un computador para esos estudios.\n\n*Quién puede:* empleados con ingresos mensuales que no superen 6 SMLMV. No aplica para familiares.\n\n*Condiciones:* hasta 2 SMLMV, interés 0 %, plazo hasta 12 meses. Si haces abonos extraordinarios, la cuota no disminuye.\n\n*Requisitos:*\n• Formulario de crédito diligenciado y firmado, con visto bueno del jefe (te lo entrega Stefanny Pulgarín).\n• Liquidación de la matrícula (estudio) o cotización o factura (computador).\n• Endeudamiento inferior al 42 % del ingreso nominal, incluida la cuota.\n• Se tienen en cuenta tu evaluación de desempeño y el concepto del jefe.\n\n*Aprobación:* hasta 2 semanas hábiles. Debes legalizar los soportes dentro de los 30 días siguientes al desembolso.',
+      fuente: 'CRE · Crédito para educación y/o compra de computadores', responsable: 'Bienestar y RSE', confianza: 'alta', validar: null,
+      seguimiento: ['credito_reglas', 'credito_contacto']
+    },
+    {
+      id: 'credito_salud', categoria: 'creditos', titulo: 'Crédito de salud',
+      descripcion: 'Casos médicos complejos, tuyos o de tu familia',
+      claves: ['credito de salud', 'credito salud', 'prestamo medico', 'credito para cirugia', 'credito para medicamentos', 'prestamo para gafas', 'casos especiales de salud'],
+      respuesta: '*Crédito para casos especiales de salud*\nCubre gastos de situaciones médicas complejas: exámenes de diagnóstico, medicamentos, equipos médicos, citas con especialistas, cirugías, anteojos y lentes de contacto, entre otros. No se otorga con fines estéticos.\n\n*Para quién:* tú, tu cónyuge o compañero(a) permanente, tus hijos (o los de tu cónyuge) que dependan de ti y estén afiliados por ti a la seguridad social, y tus padres.\n\n*Condiciones:* hasta 2 SMLMV, interés 0 %, plazo hasta 12 meses.\n\n*Requisitos:*\n• Formulario firmado con visto bueno del jefe.\n• Fórmula, orden médica o autorización, y cotización o relación de gastos.\n• Documentos de parentesco según el familiar.\n• Deducciones de hasta el 42 % del ingreso nominal, incluida la cuota.\n\n*Aprobación:* hasta 2 semanas hábiles.',
+      fuente: 'CRE · Crédito para casos especiales de salud', responsable: 'Bienestar y RSE', confianza: 'alta', validar: null,
+      seguimiento: ['credito_reglas', 'credito_contacto']
+    },
+    {
+      id: 'credito_mascotas', categoria: 'creditos', titulo: 'Crédito de mascotas',
+      descripcion: 'Calamidad grave de tu perro o gato',
+      claves: ['mascota', 'perro', 'gato', 'veterinario', 'credito mascota', 'calamidad mascota', 'mi perro', 'mi gato'],
+      respuesta: '*Crédito de grave calamidad doméstica de mascotas*\nPara perros o gatos: cirugías, hospitalización, exámenes, medicamentos o gastos fúnebres. Solo para colaboradores vinculados directamente; no se extiende a familiares.\n\n*Condiciones:* hasta 2 SMLMV, interés 0 %, plazo hasta 12 meses.\n\n*Requisitos:*\n• Formulario firmado con visto bueno del jefe.\n• Cotización o relación de gastos.\n• Atención en entidades veterinarias certificadas (RUT o Cámara de Comercio).\n• Declaración extrajuicio sobre la propiedad de la mascota y la calamidad.\n• Deducciones inferiores al 50 % del ingreso nominal, incluida la cuota.\n• La mascota debe estar registrada en la base de datos de la compañía.\n\n*Aprobación:* hasta 1 semana hábil.',
+      fuente: 'CRE · Crédito de grave calamidad doméstica de mascotas', responsable: 'Bienestar y RSE', confianza: 'media',
+      validar: 'Para saber cómo registrar tu mascota en la base de datos de la compañía, consulta a Stefanny Pulgarín.',
+      seguimiento: ['credito_contacto']
+    },
+    {
+      id: 'credito_vivienda', categoria: 'creditos', titulo: 'Crédito de vivienda',
+      descripcion: 'Compra, reforma, calamidad, legalización, predial',
+      claves: ['credito de vivienda', 'credito vivienda', 'prestamo vivienda', 'prestamo para casa', 'credito para casa', 'vivienda'],
+      respuesta: '*Crédito de vivienda*\nApoya la compra de vivienda o lote, reformas, calamidades habitacionales, legalización del inmueble, liberación de hipoteca y pago de impuesto predial.\n\n*Quién puede:*\n• Personal vinculado directamente con ingresos que no superen 6 SMLMV (sin límite en calamidad habitacional).\n• Antigüedad superior a 6 meses (no se exige en calamidad habitacional).\n• En compra, el empleado debe habitar la vivienda.\n\nTodas las solicitudes las estudia el *Comité de Crédito del Fondo de vivienda*. El tiempo de aprobación varía según el caso.\n\nElige una destinación para ver montos y requisitos.',
+      fuente: 'CRE · Crédito de vivienda', responsable: 'Comité de Crédito · Bienestar y RSE', confianza: 'alta', validar: null,
+      seguimiento: ['viv_compra', 'viv_reforma', 'viv_calamidad', 'viv_legal_predial', 'credito_contacto']
+    },
+    {
+      id: 'viv_compra', categoria: 'creditos', titulo: 'Vivienda: compra',
+      descripcion: 'Montos y requisitos para comprar', oculto: true,
+      claves: ['credito para comprar casa', 'comprar vivienda', 'compra de vivienda', 'comprar lote', 'credito compra'],
+      respuesta: '*Crédito para adquisición de vivienda o lote*\nPara colaboradores sin casa propia (ni su cónyuge), ni otro inmueble salvo un derecho de hasta el 50 % en uno solo.\n\n• Cuantía máxima: 50 SMLMV.\n• Plazo: 15 años. Interés: 6 % efectivo anual.\n• Garantía: hipoteca en primer grado a favor de Prebel. El crédito del banco y el de Prebel juntos no pueden superar el 70 % del avalúo.\n• Pagaré y pignoración de primas y cesantías.\n• Recursos propios de al menos 5 SMLMV (ahorro programado, cesantías, fondo de empleados o subsidio de caja).\n• Endeudamiento inferior al 42 %, incluida la cuota.\n• Seguro de vida y de vivienda a favor de Prebel.\n• Cumplir las especificaciones técnicas y legales (peritaje) y asumir el valor del avalúo, que hace el perito que designe la Compañía.\n• Certificado de tradición de menos de 15 días, escritura anterior y promesa de compraventa autenticada.',
+      fuente: 'CRE · Requisitos adquisición de vivienda o lote', responsable: 'Comité de Crédito', confianza: 'alta', validar: null,
+      seguimiento: ['ces_compra', 'credito_contacto']
+    },
+    {
+      id: 'viv_reforma', categoria: 'creditos', titulo: 'Vivienda: reforma',
+      descripcion: 'Montos y requisitos para reformar', oculto: true,
+      claves: ['credito reforma', 'reformar casa', 'reforma de vivienda', 'remodelar casa'],
+      respuesta: '*Crédito para reforma de vivienda*\n• Cuantía máxima: 5 SMLMV. Plazo: 3 años. Interés: 6 % efectivo anual.\n• Garantía: pagaré y pignoración de primas.\n• Endeudamiento inferior al 42 %, incluida la cuota.\n• El inmueble debe ser tuyo y/o de tu cónyuge o compañero(a).\n• Escritura, certificado de tradición de menos de 15 días y presupuestos detallados de materiales y obra (contratista con RUT y mínimo 1 año de existencia).\n• Materiales de una entidad legalmente constituida con mínimo 5 años en el mercado.\n• No aplica para obras ya realizadas ni materiales ya comprados.',
+      fuente: 'CRE · Requisitos reforma de vivienda', responsable: 'Comité de Crédito', confianza: 'alta', validar: null,
+      seguimiento: ['ces_reforma', 'credito_contacto']
+    },
+    {
+      id: 'viv_calamidad', categoria: 'creditos', titulo: 'Vivienda: calamidad',
+      descripcion: 'Daños urgentes por inundación, sismo y otros', oculto: true,
+      claves: ['calamidad habitacional', 'se me daño la casa', 'inundacion', 'se inundo', 'se me inundo', 'inundada', 'se cayo el techo', 'sismo', 'terremoto', 'deslizamiento', 'humedades', 'daño en la casa'],
+      respuesta: '*Crédito por calamidad habitacional*\nPara reparaciones urgentes por casos fortuitos o de fuerza mayor (inundaciones, terremotos, avalanchas, deslizamientos, daños en la estructura, entre otros).\n\n• No exige antigüedad ni tiene límite salarial.\n• Cuantía máxima: 5 SMLMV. Plazo: 3 años. El Comité puede ampliar cuantía y plazo según el caso.\n• Interés: 0 %.\n• Garantía: pagaré y pignoración de primas.\n• Endeudamiento inferior al 50 %, incluida la cuota.\n• El inmueble debe ser tuyo o de tu núcleo familiar, y debes habitarlo.\n• Certificado de tradición de menos de 15 días, presupuesto de obras, factura y licencia de construcción si aplica.',
+      apertura: 'Lamento mucho esta situación. Prebel tiene un apoyo para estos casos:',
+      fuente: 'CRE · Requisitos calamidades habitacionales', responsable: 'Comité de Crédito', confianza: 'alta', validar: null,
+      escalar: true, seguimiento: ['credito_contacto']
+    },
+    {
+      id: 'viv_legal_predial', categoria: 'creditos', titulo: 'Vivienda: legal/predial',
+      descripcion: 'Escriturar, liberar hipoteca o pagar predial', oculto: true,
+      claves: ['legalizacion de vivienda', 'escriturar', 'escritura', 'escrituras', 'predial', 'credito predial', 'pagar predial', 'liberar hipoteca', 'cancelar hipoteca'],
+      respuesta: '*Legalización del inmueble*\n• Hasta 7 SMLMV, 3 años, 6 % efectivo anual. Pagaré y pignoración de primas. Endeudamiento inferior al 42 %.\n• Escritura, certificado de tradición de menos de 15 días y documentos que pida el área Legal.\n\n*Pago de impuesto predial*\n• Hasta 5 SMLMV, 3 años, 6 % efectivo anual. Pagaré y pignoración de primas.\n• Factura con vigencia no mayor a 3 años de vencida y certificado de tradición de menos de 15 días.\n• Entregas a Bienestar los soportes del pago dentro de los 30 días siguientes al desembolso.\n\n*Liberación de hipoteca:* debes probar la deuda con una entidad vigilada por la Superintendencia Financiera, pagar la diferencia si el crédito no alcanza, ceder la hipoteca en primer grado a Prebel y tomar seguros a su favor.',
+      fuente: 'CRE · Legalización, liberación de gravámenes y predial', responsable: 'Comité de Crédito · Legal', confianza: 'alta', validar: null,
+      seguimiento: ['ces_predial', 'ces_notariales', 'credito_contacto']
+    },
+    {
+      id: 'credito_reglas', categoria: 'creditos', titulo: 'Reglas de los créditos',
+      descripcion: 'Antigüedad, soportes, abonos y retiro',
+      claves: ['antiguedad credito', 'cuanto tiempo debo llevar', 'antiguedad para credito', 'abonos', 'abono extraordinario', 'si me retiro con credito', 'legalizar soportes', 'desembolso', 'soy nuevo puedo pedir prestamo'],
+      respuesta: '• *Antigüedad:* mínimo 6 meses. En vivienda se exige más de 6 meses, salvo calamidad habitacional, que no la exige.\n• *Desembolso:* a la cuenta bancaria que tienes registrada en la compañía, una vez aprobado.\n• *Soportes:* debes legalizarlos dentro de los 30 días siguientes al desembolso. Si no lo haces, es falta grave sometida a proceso disciplinario.\n• *Abonos extraordinarios:* en educación, salud y mascotas no disminuyen la cuota; en vivienda se abonan a capital y reducen el plazo.\n• *Si te retiras:* autorizas que tu liquidación final se destine al pago del saldo pendiente.\n• *Nuevo crédito de educación, salud o mascotas:* debes cumplir los requisitos y la suma de los créditos de esa línea no puede superar 2 SMLMV.',
+      fuente: 'CRE · Condiciones generales y antigüedad', responsable: 'Bienestar y RSE', confianza: 'media',
+      validar: 'La antigüedad para los créditos de educación, salud y mascotas está en validación con Bienestar.',
+      seguimiento: ['credito_contacto']
+    },
+    {
+      id: 'credito_contacto', categoria: 'creditos', titulo: 'Solicitar un crédito',
+      descripcion: 'Con quién hablar para pedir tu crédito',
+      claves: ['a quien le pido un credito', 'solicitar credito', 'pedir un prestamo', 'quien me ayuda con un credito', 'formulario de credito'],
+      respuesta: 'Para solicitar cualquier crédito, comunícate con *Stefanny Pulgarín Correa*, Analista de Bienestar y RSE.\nTeléfono: 3104057760\nCorreo: stefanny.pulgarin@prebel.com.co\n\nElla te entrega el formulario de crédito, que debe ir firmado y con visto bueno de tu jefe inmediato.',
+      fuente: 'CRE · Contacto', responsable: 'Bienestar y RSE', confianza: 'alta', validar: null
+    },
+
+    /* ===================== AUXILIOS ===================== */
+    {
+      id: 'aux_educativo', categoria: 'auxilios', titulo: 'Auxilio educativo',
+      descripcion: 'Bono de desarrollo para ti y tus hijos',
+      claves: ['auxilio educativo', 'bono de desarrollo', 'auxilio escolar', 'auxilio de estudio', 'auxilio para mis hijos', 'auxilio colegio', 'auxilio universidad'],
+      respuesta: '*Auxilio educativo o bono de desarrollo*\nAplica para ti y tus hijos. Se paga 50 % en febrero y 50 % en julio; debes estar vinculado directamente en la fecha del pago.\n\n• Primaria y preescolar: $497.000 al año.\n• Secundaria: $568.000 al año.\n• Técnicos: $215.000 por semestre.\n• Tecnología: $282.000 por semestre.\n• Universidad: $298.000 por semestre.\n• Hijos con educación especial (discapacidad): $553.000 al año.\n\n*Documentos:*\n• Primaria a secundaria: certificado de estudios, calificaciones del año anterior y registro de nacimiento, una vez al año.\n• Técnico, tecnología o universidad: certificación de estudio actual o liquidación de matrícula cancelada, cada semestre. En técnicos, la institución debe estar avalada por el Ministerio de Educación.\n• Hijastros e hijos entre 18 y 25 años: declaración extrajuicio de dependencia económica no superior a 30 días.',
+      fuente: 'AUX · Auxilios educativos o bonos de desarrollo', responsable: 'Bienestar y RSE · Nómina', confianza: 'media',
+      validar: 'Los valores están en validación: el documento no indica el año de vigencia.',
+      seguimiento: ['credito_educacion', 'ces_estudio', 'aux_contacto']
+    },
+    {
+      id: 'aux_visual', categoria: 'auxilios', titulo: 'Auxilio visual u odonto',
+      descripcion: 'Gafas, lentes, cirugía visual u odontología',
+      claves: ['auxilio visual', 'auxilio odontologico', 'gafas', 'anteojos', 'lentes', 'odontologia', 'dentista', 'optica', 'cirugia visual', 'muelas'],
+      respuesta: '*Auxilio visual u odontológico: $332.000*\nPara ti y tu grupo familiar (cónyuge o compañero permanente, padres e hijos). Se puede usar una sola vez por año calendario.\n\n*Visual:* copia de la fórmula médica y factura de venta cancelada de la EPS u óptica particular. Si es por ópticas de convenio del Fondo de Empleados, fórmula y factura de esas ópticas. Si es cirugía visual, historia clínica y factura cancelada.\n\n*Odontológico:* factura cancelada, descripción del procedimiento y RUT de la entidad o especialista (o entidades con convenio del Fondo de Empleados).\n\nSi es para tu familia, adjunta el documento que pruebe el parentesco: registro civil de nacimiento o de matrimonio, o declaración juramentada de convivencia no mayor a 30 días.',
+      fuente: 'AUX · Auxilio visual u odontológico', responsable: 'Bienestar y RSE', confianza: 'alta', validar: null,
+      seguimiento: ['credito_salud', 'aux_contacto']
+    },
+    {
+      id: 'aux_nacimiento', categoria: 'auxilios', titulo: 'Auxilio de nacimiento',
+      descripcion: 'Nacimiento, adopción o aborto',
+      claves: ['auxilio de nacimiento', 'nacimiento', 'tuve un bebe', 'naci', 'adopcion', 'adopte', 'aborto', 'perdida del embarazo'],
+      respuesta: '*Auxilio de nacimiento, adopción y/o aborto*\nAplica hasta 3 hijos durante tu tiempo en la compañía.\n\n• Nacimiento o adopción: $418.000.\n• Aborto: $206.000.\n\n*Entrega a Nómina:*\n• Nacimiento: registro civil.\n• Adopción: sentencia del juez de familia que decreta la adopción.\n• Aborto: acta de defunción fetal o constancia de la EPS.',
+      fuente: 'AUX · Auxilio de nacimiento, adopción y/o aborto', responsable: 'Nómina', confianza: 'alta', validar: null,
+      seguimiento: ['eps_beneficiarios', 'caja_beneficiarios', 'aux_contacto']
+    },
+    {
+      id: 'aux_matrimonio', categoria: 'auxilios', titulo: 'Auxilio de matrimonio',
+      descripcion: '7 días de permiso remunerado',
+      claves: ['auxilio de matrimonio', 'permiso por matrimonio', 'dias por matrimonio', 'licencia de matrimonio', 'boda'],
+      respuesta: '*Auxilio de matrimonio*\nSi contraes matrimonio civil o religioso en Colombia, recibes *7 días calendario de permiso remunerado* a partir del día del evento.\n\n• Comunica la fecha a tu jefe inmediato con no menos de 8 días de anticipación; él reporta la licencia a nómina.\n• Se reconoce una sola vez durante el vínculo laboral.\n• Presenta el registro civil o eclesiástico de matrimonio.',
+      fuente: 'AUX · Auxilio de matrimonio', responsable: 'Jefe inmediato · Nómina', confianza: 'alta', validar: null,
+      seguimiento: ['eps_beneficiarios', 'caja_beneficiarios']
+    },
+    {
+      id: 'salud_mental', categoria: 'auxilios', titulo: 'Apoyo psicológico',
+      descripcion: 'Desahogadero, Red de amor y auxilio',
+      claves: ['salud mental', 'psicologo', 'psicologa', 'apoyo psicologico', 'desahogadero', 'red de amor', 'terapia', 'ansiedad', 'estres'],
+      respuesta: '*Desahogadero:* espacio gratuito de 45 minutos en el que un especialista te escucha de manera presencial, una vez al mes. Escribe a Bienestar (+57 3104057760) con tu nombre, cédula, área, sede y teléfono.\n\n*Red de amor:* asesoría psicológica en la línea 604 3607080, opción 3. Se extiende a tu grupo familiar (padres, cónyuge o compañero, hijos). Hasta 5 sesiones.\n\n*Auxilio de salud mental: $332.000*, una vez por año calendario, para tus familiares (padres, cónyuge o compañero e hijos). Requisitos: factura del servicio, tarjeta profesional o RUT del especialista y documento de parentesco.',
+      fuente: 'AUX · Programas de salud mental y auxilio de salud mental', responsable: 'Bienestar y RSE', confianza: 'media',
+      validar: 'Está en validación si el auxilio de salud mental también cubre al colaborador.',
+      seguimiento: ['aux_contacto']
+    },
+    {
+      id: 'aux_contacto', categoria: 'auxilios', titulo: 'Preguntar por auxilios',
+      descripcion: 'Con quién resolver dudas de auxilios',
+      claves: ['a quien pregunto por auxilios', 'informacion de auxilios', 'beneficios', 'auxilios', 'que auxilios hay'],
+      respuesta: {
+        comun_antes: 'Puedes pedir información a *Stefanny Pulgarín*, Analista de Bienestar y RSE, al 3104057760.\n\nO, según tu grupo de personal, al equipo de nómina:',
+        administrativa: 'Shirley Silgado · Shirley.silgado@prebel.com.co',
+        operativa: 'Yasmín Yepes · Yasmin.yepes@prebel.com.co',
+        impulso: 'Lucía Mejía · lucia.mejias@prebel.com.co',
+        practicante: 'Lucía Mejía · lucia.mejias@prebel.com.co'
+      },
+      fuente: 'AUX · ¿A quién puedo solicitar información sobre los auxilios?', responsable: 'Bienestar y RSE · Nómina', confianza: 'alta', validar: null
+    },
+
+    /* ===================== LIDERAZGO ===================== */
+    {
+      id: 'permisos', categoria: 'liderazgo', titulo: 'Pedir un permiso',
+      descripcion: 'Quién autoriza un permiso',
+      claves: ['permiso', 'necesito un permiso', 'dia libre', 'licencia remunerada', 'licencia no remunerada', 'permiso remunerado', 'permiso no remunerado', 'faltar al trabajo'],
+      respuesta: 'Tu *jefe directo* puede otorgarte hasta *1 día* de permiso remunerado o no remunerado.\n\nSi necesitas más días, se requiere la autorización de la *Business Partner*.',
+      fuente: 'GLO · Ausentismo · Licencia remunerada y no remunerada', responsable: 'Jefe directo · Business Partner', confianza: 'alta', validar: null,
+      seguimiento: ['mi_bp']
+    },
+    {
+      id: 'mi_bp', categoria: 'liderazgo', titulo: 'Mi Business Partner',
+      descripcion: 'Quién te acompaña según tu sede',
+      claves: ['business partner', 'mi bp', 'quien es mi bp', 'bp', 'gestion humana de mi sede'],
+      respuesta: 'La Business Partner es la aliada de Gestión Humana que acompaña a los líderes y equipos de cada sede:\n\n• *Nathalia León:* Sede Productora y Sede Rionegro.\n• *Laura Jaramillo:* Sede Comercial y personal que trabaja fuera de sede.',
+      fuente: 'GLO · Business Partner de Gestión Humana', responsable: 'Gestión Humana', confianza: 'alta',
+      validar: null
+    },
+    {
+      id: 'accidente', categoria: 'liderazgo', titulo: 'Accidente de trabajo',
+      descripcion: 'Qué hacer y a quién reportarlo',
+      claves: ['accidente', 'accidente de trabajo', 'me accidente', 'me lesione', 'me cai', 'me golpee', 'incidente', 'me corte', 'emergencia'],
+      respuesta: 'Si es una *emergencia en las sedes Productora, Comercial o Rionegro*, contacta a un *brigadista*: te apoyará con la atención de emergencias (EMI).\n\nReporta oportunamente el presunto accidente de trabajo a la *Business Partner* o al *personal de SST* y participa en la investigación.\n\nLos *incidentes* (eventos sin lesión que pudieron causarla) también se reportan a la Business Partner o a SST.',
+      apertura: 'Lamento lo que pasó. Esto es lo que debes hacer:',
+      fuente: 'GLO · Accidente e incidente de trabajo · AUX · EMI', responsable: 'Business Partner · SST', confianza: 'media',
+      validar: 'El canal y el plazo de reporte están en validación con SST.',
+      escalar: true, seguimiento: ['mi_bp']
+    },
+
+    /* ===================== MOMENTOS DE VIDA ===================== */
+    {
+      id: 'momento_hijo', categoria: 'momentos', titulo: 'Tuve un hijo',
+      descripcion: 'Auxilio, EPS y caja de compensación',
+      claves: ['tuve un hijo', 'tuve una hija', 'nacio mi hijo', 'nacio mi hija', 'voy a ser papa', 'voy a ser mama', 'naci mi bebe', 'mi bebe nacio'],
+      respuesta: '¡Felicitaciones! Esto es lo que puedes gestionar:\n\n1. *Auxilio de nacimiento:* $418.000. Entrega a Nómina el registro civil.\n2. *Incluir a tu bebé en la EPS* como beneficiario.\n3. *Incluir a tu bebé en la caja de compensación.*\n\nElige uno para ver el paso a paso.',
+      fuente: 'AUX · Auxilio de nacimiento · NOM · 3 y 4', responsable: 'Nómina', confianza: 'alta', validar: null,
+      seguimiento: ['aux_nacimiento', 'eps_beneficiarios', 'caja_beneficiarios']
+    },
+    {
+      id: 'momento_matrimonio', categoria: 'momentos', titulo: 'Me voy a casar',
+      descripcion: 'Permiso, EPS y caja para tu cónyuge',
+      claves: ['me voy a casar', 'me caso', 'voy a casarme', 'mi matrimonio', 'matrimonio', 'casarme'],
+      respuesta: '¡Felicitaciones! Esto es lo que puedes gestionar:\n\n1. *Permiso de matrimonio:* 7 días calendario remunerados. Avisa a tu jefe con 8 días de anticipación.\n2. *Incluir a tu cónyuge en la EPS.*\n3. *Incluir a tu cónyuge en la caja de compensación.*\n\nElige uno para ver el detalle.',
+      fuente: 'AUX · Auxilio de matrimonio · NOM · 3 y 4', responsable: 'Jefe inmediato · Nómina', confianza: 'alta', validar: null,
+      seguimiento: ['aux_matrimonio', 'eps_beneficiarios', 'caja_beneficiarios']
+    },
+    {
+      id: 'momento_casa', categoria: 'momentos', titulo: 'Voy a comprar casa',
+      descripcion: 'Crédito de vivienda y cesantías',
+      claves: ['voy a comprar casa', 'comprar casa', 'comprar apartamento', 'quiero comprar vivienda', 'mi primera vivienda'],
+      respuesta: 'Para comprar vivienda tienes dos apoyos que se pueden revisar juntos:\n\n1. *Crédito de vivienda de Prebel:* hasta 50 SMLMV, a 15 años, 6 % efectivo anual, con hipoteca a favor de Prebel.\n2. *Retiro de cesantías por compra de vivienda*, con promesa de compraventa y certificado del inmueble.\n\nElige uno para ver los requisitos. Para estudiar tu caso, habla con Stefanny Pulgarín (3104057760).',
+      fuente: 'CRE · Adquisición de vivienda · NOM · 2. Cesantías', responsable: 'Bienestar y RSE · Nómina', confianza: 'alta', validar: null,
+      seguimiento: ['viv_compra', 'ces_compra', 'credito_contacto']
+    },
+
+    /* ===================== FASE 2 =====================
+     * Temas documentados que aún no se habilitan en el MVP (ver matriz de
+     * priorización). El motor los reconoce, lo dice con honestidad y deriva. */
+    { id: 'f2_alimentacion', categoria: 'auxilios', titulo: 'Alimentación', descripcion: 'Auxilio de alimentación', oculto: true, fase: 2,
+      claves: ['alimentacion', 'auxilio de alimentacion', 'almuerzo', 'casino', 'restaurante', 'comida'], fuente: 'AUX · Auxilio de alimentación', responsable: 'Bienestar y RSE', confianza: 'media' },
+    { id: 'f2_seguro', categoria: 'auxilios', titulo: 'Seguro de vida', descripcion: 'Seguro de vida o invalidez', oculto: true, fase: 2,
+      claves: ['seguro de vida', 'seguro', 'invalidez', 'poliza de vida'], fuente: 'AUX · Seguro de vida o invalidez', responsable: 'Bienestar y RSE', confianza: 'alta' },
+    { id: 'f2_pension', categoria: 'auxilios', titulo: 'Auxilio por pensión', descripcion: 'Auxilio al pensionarse', oculto: true, fase: 2,
+      claves: ['me voy a pensionar', 'pensionarme', 'auxilio por pension', 'jubilacion', 'pensionado'], fuente: 'AUX · Auxilio por pensión de vejez o invalidez', responsable: 'Nómina', confianza: 'alta' },
+    { id: 'f2_luto', categoria: 'liderazgo', titulo: 'Fallecimiento', descripcion: 'Licencia de luto y auxilio', oculto: true, fase: 2, apertura: 'Lamento mucho tu pérdida.',
+      claves: ['fallecio', 'murio', 'fallecimiento', 'licencia de luto', 'luto', 'muerte de un familiar'], fuente: 'GLO · Licencia de luto · AUX · Auxilio por muerte de familiares', responsable: 'Business Partner · Nómina', confianza: 'media' },
+    { id: 'f2_licencias', categoria: 'liderazgo', titulo: 'Maternidad y paternidad', descripcion: 'Licencias de maternidad y paternidad', oculto: true, fase: 2,
+      claves: ['licencia de maternidad', 'licencia de paternidad', 'maternidad', 'paternidad', 'embarazada', 'embarazo'], fuente: 'GLO · Licencias de maternidad y paternidad', responsable: 'Business Partner', confianza: 'media' },
+    { id: 'f2_aux_incapacidad', categoria: 'auxilios', titulo: 'Auxilio de incapacidad', descripcion: 'Auxilio durante la incapacidad', oculto: true, fase: 2,
+      claves: ['auxilio de incapacidad', 'me pagan la incapacidad', 'pago de incapacidad', 'cuanto me pagan incapacitado'], fuente: 'AUX · Auxilio de incapacidad', responsable: 'Nómina', confianza: 'baja' },
+    { id: 'f2_brigadistas', categoria: 'auxilios', titulo: 'Auxilio brigadistas', descripcion: 'Brigadistas y emisores de seguridad', oculto: true, fase: 2,
+      claves: ['brigadista', 'brigadistas', 'emisor de seguridad', 'emisores de seguridad', 'brigada'], fuente: 'AUX · Auxilio para brigadistas o emisores de seguridad', responsable: 'Bienestar y RSE', confianza: 'alta' }
+  ];
+
+  var mensajes = {
+    bienvenida: '¡Hola! 👋 Soy *SonIA*, tu asistente de Gestión Humana en Prebel.\n\nEstoy aquí para ayudarte con tus trámites, créditos, auxilios y permisos, de forma rápida y sencilla. Puedes escribirme como le escribirías a un compañero, o elegir un tema del menú.\n\nPara darte la información que te corresponde, cuéntame: *¿a qué grupo de personal perteneces?*',
+    aviso: '_Un detalle importante: soy un asistente con inteligencia artificial y puedo equivocarme. Si tienes alguna duda, confirma la información con Stefanny Pulgarín, Analista de Bienestar y RSE, o con Michell Román, Asistente de Gestión Humana._',
+    sinInformacion: 'Lo siento, esa información no está disponible en este momento, ya que mi conocimiento se limita únicamente a los documentos cargados.',
+    sinInformacionAyuda: 'Para que no te quedes con la duda, puedes escribirle a Michell Román, Asistente de Gestión Humana (michell.roman@prebel.com.co · 3147710112), o a Stefanny Pulgarín, Analista de Bienestar y RSE (3104057760). Con gusto te orientan.',
+    practicanteSinDato: 'Por ahora no tengo este trámite documentado para practicantes. Para que no te quedes con la duda, consúltalo con Michell Román, Asistente de Gestión Humana (michell.roman@prebel.com.co · 3147710112).',
+    menu: '¿En qué te puedo ayudar hoy? Elige un tema o escríbeme tu pregunta con tus propias palabras.',
+    ambigua: 'Quiero darte la respuesta correcta. ¿Te refieres a alguno de estos temas?',
+    categoria: 'Estos son los temas que te puedo explicar. ¿Cuál necesitas?',
+    relacionados: 'Esto también te puede interesar:',
+    pedirGrupo: '¿A qué grupo de personal perteneces?',
+    pedirGrupoAntes: 'Con gusto te ayudo. Antes, cuéntame a qué grupo de personal perteneces, así te doy la información que te corresponde:',
+    pedirGrupoPrimero: 'Para darte la información que te corresponde, primero cuéntame a qué grupo de personal perteneces:',
+    cambiarGrupo: 'Claro, ¿a qué grupo de personal perteneces?',
+    aperturas: ['¡Claro! Esto es lo que necesitas saber:', 'Entiendo tu duda, aquí tienes la información:', 'Con gusto te cuento:', '¡Claro que sí! Te explico:'],
+    feedbackPregunta: '¿Esta información te fue útil?',
+    feedbackSi: '¡Qué bueno! Me alegra haberte ayudado. ¿Hay algo más en lo que te pueda ayudar?',
+    feedbackNo: 'Lamento que no te haya servido. Una persona del equipo te puede ayudar mejor con este tema:',
+    algoMas: '¿Te puedo ayudar con algo más?',
+    gracias: '¡Con mucho gusto! Para eso estoy. ¿Te puedo ayudar con algo más?',
+    pedirCalificacion: 'Antes de despedirnos, ¿me ayudas con algo? 🙏 Califica de *1 a 5* qué tan satisfecho o satisfecha quedaste con mi ayuda, donde 1 es muy insatisfecho y 5 es muy satisfecho.',
+    calificacionGracias: '¡Muchas gracias por tu calificación! Tu opinión nos ayuda a mejorar. Que tengas un excelente día 😊\n\nSi necesitas algo más, escríbeme cuando quieras.',
+    calificacionBaja: 'Gracias por contarnos. Lamento no haberte ayudado como esperabas; tu calificación llegará al equipo de Gestión Humana para mejorar.\n\nSi lo prefieres, también puedes hablar directamente con una persona:',
+    escalar: 'Este caso es importante y merece la atención de una persona. Aquí tienes el contacto para que lo resuelvas pronto:',
+    fase2: 'Este tema todavía no lo tengo disponible en esta primera versión, pero no te quedes con la duda. Te puede ayudar directamente:',
+    accesibleOn: 'Listo, activé el *modo accesible*. A partir de ahora te muestro las opciones numeradas: solo tienes que responder con el número. Las infografías también te llegarán descritas en texto.{voz}\n\nSi quieres volver al modo normal, escribe "modo normal".',
+    accesibleVoz: ' Y si te queda más fácil, envíame notas de voz: te responderé también con audio.',
+    accesibleOff: 'Listo, volví al modo normal. Si lo necesitas de nuevo, escribe "modo accesible".',
+    infografiasMenu: 'Te tengo estas infografías con la información más consultada, resumida en una imagen. ¿Cuál quieres ver?',
+    perfilGuardado: '¡Gracias! Ya sé que perteneces al grupo de personal *{nomina}*. Si en algún momento necesitas cambiarlo, escribe "cambiar grupo".'
+  };
+
+
+  var directorio = {
+    titulo: 'Estas personas del equipo de Gestión Humana te pueden ayudar',
+    comun: '*Para créditos y auxilios:* Stefanny Pulgarín Correa, Analista de Bienestar y RSE · 3104057760 · stefanny.pulgarin@prebel.com.co',
+    administrativa: '*Si eres del personal administrativo:* Michell Román · michell.roman@prebel.com.co · 3147710112, y Shirley Silgado · Shirley.silgado@prebel.com.co',
+    operativa: '*Si eres del personal operativo:* Angela Quintero · Angela.quintero@prebel.com.co · 3234830720, y Yasmín Yepes · Yasmin.yepes@prebel.com.co',
+    impulso: '*Si eres de impulso y mercadeo:* Lucía Mejía · lucia.mejias@prebel.com.co · WhatsApp 3104589490. Vacaciones: Linda Salamanca · 3102150234',
+    practicante: '*Si eres practicante (auxilios):* Lucía Mejía · lucia.mejias@prebel.com.co',
+    bp: '*Tu Business Partner:* Nathalia León (Sede Productora y Rionegro) · Laura Jaramillo (Sede Comercial y fuera de sede)'
+  };
+
+  var KB = {
+    version: 'MVP-0.1',
+    fecha: '2026-11-21',
+    fuentes: {
+      CRE: 'Creditos_Prebel_20260310.md',
+      NOM: 'Vinculación_y_nomina_20260310.md',
+      AUX: 'Auxilios_y_beneficios_Prebel_20260310.md',
+      GLO: 'Glosario_Business_Partner_20260922.md',
+      INS: 'Instrucciones_Tono_Ejemplos_Restricciones.md'
+    },
+    contactos: contactos,
+    nominas: nominas,
+    categorias: categorias,
+    temas: temas,
+    mensajes: mensajes,
+    directorio: directorio,
+    infografias: (typeof module !== 'undefined' && module.exports) ? require('./infografias.js') : (root.SONIA_INFOGRAFIAS || [])
+  };
+
+  if (typeof module !== 'undefined' && module.exports) { module.exports = KB; }
+  else { root.SONIA_KB = KB; }
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+/*
+ * SonIA · Generador de infografías
+ * ------------------------------------------------------------
+ * Convierte los datos de kb/infografias.js en una imagen SVG vertical
+ * (1080 px de ancho) con la identidad visual de Prebel, y en un texto
+ * alternativo completo para lectores de pantalla y para el pie de foto.
+ *
+ * Colores tomados de los colores globales del sitio prebel.com
+ * (variables --e-global-color-*), consultado el 21-nov-2026:
+ *   #072B3A azul noche · #40637D primario · #4D85AF azul · #73C1D7 celeste
+ *   #5FA390 verde · #4E7470 verde grisáceo · #F0907E coral · #E3DED8 arena
+ *   #55606B texto · #FFFFFF blanco
+ * Tipografía del sitio: Acid Grotesk (licenciada). Respaldo: Hanken Grotesk / Arial.
+ */
+(function (root) {
+  'use strict';
+
+  var MARCA = {
+    noche: '#072B3A', primario: '#40637D', azul: '#4D85AF', celeste: '#73C1D7', verde: '#5FA390',
+    verdeGris: '#4E7470', coral: '#F0907E', arena: '#E3DED8', texto: '#55606B', blanco: '#FFFFFF',
+    fuente: "'Acid Grotesk', 'Hanken Grotesk', Arial, Helvetica, sans-serif"
+  };
+  var ACENTOS = [MARCA.primario, MARCA.azul, MARCA.verde, MARCA.verdeGris, MARCA.celeste, MARCA.coral];
+  var W = 1080, M = 64, IW = W - 2 * M;
+
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function anchoTexto(t, size, negrita) { return String(t).length * size * (negrita ? 0.56 : 0.52); }
+  function partir(texto, ancho, size, negrita) {
+    var palabras = String(texto || '').split(/\s+/).filter(Boolean), lineas = [], actual = '';
+    palabras.forEach(function (p) {
+      var prueba = actual ? actual + ' ' + p : p;
+      if (anchoTexto(prueba, size, negrita) <= ancho || !actual) actual = prueba;
+      else { lineas.push(actual); actual = p; }
+    });
+    if (actual) lineas.push(actual);
+    return lineas;
+  }
+  function texto(x, y, lineas, o) {
+    o = o || {};
+    var lh = o.lh || Math.round(o.size * 1.25);
+    return lineas.map(function (l, i) {
+      return '<text x="' + x + '" y="' + (y + i * lh) + '" font-size="' + o.size + '"' + (o.peso ? ' font-weight="' + o.peso + '"' : '') +
+        ' fill="' + (o.color || MARCA.noche) + '"' + (o.ancla ? ' text-anchor="' + o.ancla + '"' : '') +
+        (o.espaciado ? ' letter-spacing="' + o.espaciado + '"' : '') + (o.cursiva ? ' font-style="italic"' : '') + '>' + esc(l) + '</text>';
+    }).join('');
+  }
+
+  function encabezado(inf) {
+    var lt = partir(inf.titulo, IW, 64, true), ls = partir(inf.subtitulo || '', IW, 30);
+    var h = 112 + lt.length * 74 + ls.length * 40 + 48;
+    var s = '<rect x="0" y="0" width="' + W + '" height="' + h + '" fill="' + MARCA.noche + '"/>' +
+      '<circle cx="' + (W - 90) + '" cy="70" r="150" fill="' + MARCA.primario + '" fill-opacity="0.45"/>' +
+      '<circle cx="' + (W - 30) + '" cy="10" r="90" fill="' + MARCA.celeste + '" fill-opacity="0.25"/>' +
+      texto(M, 84, ['PREBEL · GESTIÓN HUMANA'], { size: 22, peso: 700, color: MARCA.celeste, espaciado: 3 }) +
+      texto(M, 164, lt, { size: 64, peso: 700, color: MARCA.blanco, lh: 74 }) +
+      texto(M, 164 + lt.length * 74 - 8, ls, { size: 30, color: MARCA.arena, lh: 40 }) +
+      '<rect x="0" y="' + h + '" width="' + W + '" height="10" fill="' + MARCA.coral + '"/>';
+    return { svg: s, alto: h + 10 };
+  }
+
+  function tarjetas(inf, y) {
+    var gap = 32, cw = (IW - gap) / 2, svg = '', fila = 0, items = inf.items || [];
+    for (var i = 0; i < items.length; i += 2) {
+      var par = items.slice(i, i + 2).map(function (it) {
+        return { it: it, et: partir(it.etiqueta, cw - 72, 30, true), de: partir(it.detalle || '', cw - 72, 24) };
+      });
+      var alto = Math.max.apply(null, par.map(function (p) { return 40 + 62 + 16 + p.et.length * 36 + 8 + p.de.length * 30 + 32; }));
+      par.forEach(function (p, j) {
+        var x = M + j * (cw + gap), c = ACENTOS[(i + j) % ACENTOS.length];
+        svg += '<rect x="' + x + '" y="' + y + '" width="' + cw + '" height="' + alto + '" rx="20" fill="' + MARCA.arena + '" fill-opacity="0.5"/>' +
+          '<rect x="' + x + '" y="' + y + '" width="10" height="' + alto + '" rx="5" fill="' + c + '"/>' +
+          texto(x + 40, y + 40 + 52, [p.it.valor], { size: 56, peso: 700, color: MARCA.primario }) +
+          texto(x + 40, y + 40 + 62 + 16 + 28, p.et, { size: 30, peso: 700, color: MARCA.noche, lh: 36 }) +
+          texto(x + 40, y + 40 + 62 + 16 + p.et.length * 36 + 8 + 22, p.de, { size: 24, color: MARCA.texto, lh: 30 });
+      });
+      y += alto + gap; fila++;
+    }
+    return { svg: svg, y: y - gap };
+  }
+
+  function tabla(inf, y) {
+    var anchos = inf.anchos || inf.columnas.map(function () { return IW / inf.columnas.length; });
+    var total = anchos.reduce(function (a, b) { return a + b; }, 0);
+    anchos = anchos.map(function (a) { return a * IW / total; });
+    var xs = [], acc = M; anchos.forEach(function (a) { xs.push(acc); acc += a; });
+    var svg = '';
+    // encabezado
+    var hc = inf.columnas.map(function (c, k) { return partir(c, anchos[k] - 32, 24, true); });
+    var hh = Math.max.apply(null, hc.map(function (l) { return l.length; })) * 30 + 36;
+    svg += '<rect x="' + M + '" y="' + y + '" width="' + IW + '" height="' + hh + '" rx="14" fill="' + MARCA.primario + '"/>';
+    hc.forEach(function (l, k) { svg += texto(xs[k] + 18, y + 40, l, { size: 24, peso: 700, color: MARCA.blanco, lh: 30 }); });
+    y += hh;
+    inf.filas.forEach(function (f, r) {
+      var celdas = f.map(function (c, k) { return partir(c, anchos[k] - 32, 26, k === 0); });
+      var h = Math.max.apply(null, celdas.map(function (l) { return l.length; })) * 34 + 36;
+      if (r % 2 === 0) svg += '<rect x="' + M + '" y="' + y + '" width="' + IW + '" height="' + h + '" fill="' + MARCA.arena + '" fill-opacity="0.45"/>';
+      celdas.forEach(function (l, k) { svg += texto(xs[k] + 18, y + 44, l, { size: 26, peso: k === 0 ? 700 : 400, color: k === 0 ? MARCA.noche : MARCA.texto, lh: 34 }); });
+      y += h;
+    });
+    svg += '<line x1="' + M + '" x2="' + (M + IW) + '" y1="' + y + '" y2="' + y + '" stroke="' + MARCA.primario + '" stroke-width="2"/>';
+    return { svg: svg, y: y };
+  }
+
+  function pasos(inf, y) {
+    var svg = '', xC = M + 40, xT = M + 112, ancho = IW - 112, ini = y;
+    var bloques = inf.pasos.map(function (p) { return { p: p, t: partir(p.titulo, ancho, 32, true), d: partir(p.texto, ancho, 26) }; });
+    var posiciones = [];
+    bloques.forEach(function (b) {
+      var h = Math.max(80, b.t.length * 40 + 10 + b.d.length * 34) + 40;
+      posiciones.push({ y: y, h: h }); y += h;
+    });
+    svg += '<line x1="' + xC + '" x2="' + xC + '" y1="' + (ini + 40) + '" y2="' + (posiciones[posiciones.length - 1].y + 40) + '" stroke="' + MARCA.arena + '" stroke-width="6"/>';
+    bloques.forEach(function (b, i) {
+      var py = posiciones[i].y, c = i === bloques.length - 1 ? MARCA.verde : MARCA.coral;
+      svg += '<circle cx="' + xC + '" cy="' + (py + 40) + '" r="36" fill="' + c + '"/>' +
+        texto(xC, py + 52, [String(i + 1)], { size: 34, peso: 700, color: MARCA.noche, ancla: 'middle' }) +
+        texto(xT, py + 34, b.t, { size: 32, peso: 700, color: MARCA.noche, lh: 40 }) +
+        texto(xT, py + 34 + b.t.length * 40 + 6, b.d, { size: 26, color: MARCA.texto, lh: 34 });
+    });
+    return { svg: svg, y: y - 40 };
+  }
+
+  function generarSVG(inf) {
+    var e = encabezado(inf), cuerpo = '', y = e.alto + 56;
+    var r = inf.tipo === 'tabla' ? tabla(inf, y) : inf.tipo === 'pasos' ? pasos(inf, y) : tarjetas(inf, y);
+    cuerpo += r.svg; y = r.y + 40;
+    if (inf.destacado) {
+      var ld = partir(inf.destacado, IW - 80, 28, true), hd = ld.length * 38 + 56;
+      cuerpo += '<rect x="' + M + '" y="' + y + '" width="' + IW + '" height="' + hd + '" rx="20" fill="' + MARCA.primario + '"/>' +
+        texto(M + 40, y + 28 + 30, ld, { size: 28, peso: 700, color: MARCA.blanco, lh: 38 });
+      y += hd + 32;
+    }
+    if (inf.nota) {
+      var ln = partir(inf.nota, IW - 40, 24);
+      cuerpo += '<circle cx="' + (M + 8) + '" cy="' + (y + 16) + '" r="8" fill="' + MARCA.coral + '"/>' +
+        texto(M + 32, y + 24, ln, { size: 24, color: MARCA.texto, lh: 32, cursiva: true });
+      y += ln.length * 32 + 24;
+    }
+    y += 24;
+    var lf = partir('Fuente: ' + inf.fuente, IW, 20);
+    var pie = '<line x1="' + M + '" x2="' + (M + IW) + '" y1="' + y + '" y2="' + y + '" stroke="' + MARCA.arena + '" stroke-width="2"/>' +
+      texto(M, y + 40, lf, { size: 20, color: MARCA.texto, lh: 26 }) +
+      texto(M, y + 40 + lf.length * 26 + 6, ['SonIA, asistente de Gestión Humana de Prebel. Valida la información con Gestión Humana.'], { size: 20, color: MARCA.texto });
+    var H = y + 40 + lf.length * 26 + 6 + 48;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(inf.titulo) +
+      '" font-family="' + MARCA.fuente + '"><title>' + esc(inf.titulo) + '</title><desc>' + esc(textoAlternativo(inf)) + '</desc>' +
+      '<rect width="' + W + '" height="' + H + '" fill="' + MARCA.blanco + '"/>' + e.svg + cuerpo + pie + '</svg>';
+  }
+
+  /** Descripción completa en texto: pie de foto, lector de pantalla y lectura en voz alta. */
+  function textoAlternativo(inf) {
+    var p = [inf.titulo + (inf.subtitulo ? '. ' + inf.subtitulo : '') + '.'];
+    if (inf.tipo === 'tarjetas') inf.items.forEach(function (it) { p.push('• ' + it.etiqueta + ': ' + it.valor + (it.detalle ? ', ' + it.detalle : '') + '.'); });
+    if (inf.tipo === 'tabla') inf.filas.forEach(function (f) {
+      p.push('• ' + f[0] + ': ' + f.slice(1).map(function (v, k) { return inf.columnas[k + 1].toLowerCase() + ' ' + v; }).join(', ') + '.');
+    });
+    if (inf.tipo === 'pasos') inf.pasos.forEach(function (s, i) { p.push((i + 1) + '. ' + s.titulo + ': ' + s.texto); });
+    if (inf.destacado) p.push(inf.destacado);
+    if (inf.nota) p.push('Nota: ' + inf.nota);
+    p.push('Fuente: ' + inf.fuente + '.');
+    return p.join('\n');
+  }
+
+  var api = { generarSVG: generarSVG, textoAlternativo: textoAlternativo, MARCA: MARCA };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+  else { root.SONIA_GRAFICOS = api; }
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+/*
+ * SonIA · Motor conversacional
+ * ------------------------------------------------------------
+ * Independiente del canal: recibe una entrada y devuelve mensajes
+ * neutros que cada adaptador traduce (WhatsApp Cloud API, demo web, pruebas).
+ *
+ * Principios:
+ *  1. Solo responde con la base de conocimiento. No genera texto nuevo.
+ *  2. Pregunta el grupo de personal antes de responder lo que depende de él.
+ *  3. Si no encuentra el tema, lo dice y ofrece a quién acudir.
+ *  4. Si dos temas compiten, pregunta en lugar de adivinar.
+ *  5. Cada respuesta lleva su fuente y, si aplica, su nota de validación.
+ *  6. Accesible: opciones numeradas, respuesta por número o por voz, y
+ *     toda imagen acompañada de su descripción en texto.
+ *
+ * Entrada:  { tipo: 'texto', texto, porVoz? } | { tipo: 'opcion', id }
+ * Salida:   { mensajes: [...], eventos: [...] }
+ *   mensaje: { tipo: 'texto', texto }
+ *          | { tipo: 'lista', texto, boton, secciones: [{ titulo, filas: [{ id, titulo, descripcion }] }] }
+ *          | { tipo: 'botones', texto, botones: [{ id, titulo }] }
+ *          | { tipo: 'imagen', infografia, titulo, texto (pie de foto), alt (descripción completa) }
+ *   evento:  { tipo: 'respondida'|'aclaracion'|'sin_info'|'derivada'|'escalada'|'feedback'|'perfil'|'infografia'|'accesible', ... }
+ */
+(function (root) {
+  'use strict';
+
+  var LIM = { filaTitulo: 24, filaDesc: 72, filas: 10, boton: 20, botones: 3, texto: 4096, pie: 1024 };
+
+  var STOP = ['de', 'la', 'el', 'mi', 'mis', 'para', 'por', 'en', 'a', 'con', 'que', 'y', 'los', 'las', 'del', 'un', 'una',
+    'me', 'se', 'tu', 'tus', 'al', 'lo', 'le', 'o', 'es', 'como', 'hay', 'quiero', 'necesito', 'puedo', 'cual', 'cuales',
+    'hola', 'favor', 'saber', 'informacion', 'sobre', 'tengo', 'hacer', 'pedir', 'ver', 'dame', 'muestrame', 'enviame'];
+
+  var CLAVES_CATEGORIA = {
+    nomina: ['nomina', 'quincena', 'tramites de nomina'],
+    afiliaciones: ['afiliacion', 'afiliaciones', 'afiliar', 'beneficiario', 'beneficiarios', 'traslado', 'trasladarme'],
+    creditos: ['credito', 'creditos', 'prestamo', 'prestamos', 'plata prestada', 'fondo de credito'],
+    auxilios: ['auxilio', 'auxilios', 'bono'],
+    liderazgo: ['lider', 'soy lider', 'jefe', 'licencia', 'licencias'],
+    momentos: ['momento de vida', 'momentos de vida']
+  };
+
+  var CMD = {
+    saludo: ['hola', 'buenas', 'buenos dias', 'buenas tardes', 'buenas noches', 'hey', 'saludos', 'inicio', 'empezar'],
+    menu: ['menu', 'menu principal', 'volver', 'opciones', 'ver menu', 'ayuda'],
+    persona: ['hablar con una persona', 'asesor', 'humano', 'persona', 'contacto', 'contactos', 'hablar con alguien de gestion humana'],
+    perfil: ['cambiar nomina', 'cambiar perfil', 'mi nomina', 'perfil', 'cambiar grupo', 'cambiar grupo de personal', 'mi grupo', 'grupo de personal'],
+    fin: ['adios', 'chao', 'chau', 'hasta luego', 'eso es todo', 'eso era todo', 'terminar', 'finalizar', 'salir', 'nada mas', 'no gracias',
+      'listo eso es todo', 'ya no necesito nada mas', 'no necesito nada mas', 'gracias eso es todo', 'muchas gracias eso es todo', 'terminar conversacion'],
+    gracias: ['gracias', 'muchas gracias', 'listo gracias', 'ok gracias', 'perfecto gracias'],
+    accesibleOn: ['modo accesible', 'accesibilidad', 'modo voz', 'no veo', 'no veo bien', 'lector de pantalla', 'discapacidad visual',
+      'soy ciego', 'soy ciega', 'baja vision', 'activar modo accesible', 'leeme', 'leer en voz alta'],
+    accesibleOff: ['modo normal', 'desactivar modo accesible', 'quitar modo accesible']
+  };
+  var PALABRAS_INFOGRAFIA = /(infografi|imagen|grafico|resumen visual|en una imagen)/;
+  var NUMEROS = { uno: 1, una: 1, primero: 1, primera: 1, dos: 2, segundo: 2, segunda: 2, tres: 3, tercero: 3, tercera: 3, cuatro: 4, cuarto: 4, cuarta: 4,
+    cinco: 5, quinto: 5, quinta: 5, seis: 6, sexto: 6, sexta: 6, siete: 7, septimo: 7, septima: 7, ocho: 8, octavo: 8, octava: 8, nueve: 9, noveno: 9, novena: 9, diez: 10, decimo: 10, decima: 10 };
+
+  function normalizar(t) {
+    return (' ' + String(t || '').toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9ñ\s]/g, ' ')
+      .replace(/\s+/g, ' ').trim() + ' ');
+  }
+  function raices(t) {
+    return normalizar(t).trim().split(' ').filter(function (w) {
+      return w && STOP.indexOf(w) === -1 && (w.length > 2 || w === 'bp');
+    }).map(function (w) { return w.slice(0, 6); });
+  }
+  function recortar(s, n) { s = String(s || ''); return s.length <= n ? s : s.slice(0, n - 1) + '…'; }
+  function esComando(nt, lista) { var l = nt.trim(); return lista.some(function (c) { return l === c; }); }
+  function numeroElegido(nt) {
+    var palabras = nt.trim().split(' ').filter(function (w) { return ['la', 'el', 'opcion', 'numero', 'quiero', 'escojo', 'elijo', 'por', 'favor', 'le', 'doy', 'pongo', 'califico', 'calificacion', 'de', 'un', 'estrellas', 'estrella', 'puntos', 'punto'].indexOf(w) === -1; });
+    if (palabras.length !== 1) return null;
+    var w = palabras[0];
+    if (/^\d{1,2}$/.test(w)) return Number(w);
+    return NUMEROS[w] || null;
+  }
+
+  /** Convierte un texto con formato de WhatsApp en texto natural para leer en voz alta. */
+  function textoParaVoz(t) {
+    return String(t || '')
+      .replace(/\n*_Fuente:[^_\n]*_/g, '')
+      .replace(/https?:\/\/\S+/g, 'el enlace que te envío por escrito')
+      .replace(/[*_~]/g, '')
+      .replace(/^\s*•\s*/gm, '')
+      .replace(/\bSMLMV\b/g, 'salarios mínimos mensuales legales vigentes')
+      .replace(/\bSMMLV\b/g, 'salarios mínimos mensuales legales vigentes')
+      .replace(/(\d) % EA\b/g, '$1 por ciento efectivo anual')
+      .replace(/(\d) ?%/g, '$1 por ciento')
+      .replace(/\bRSE\b/g, 'R S E').replace(/\bEPS\b/g, 'E P S').replace(/\bARL\b/g, 'A R L').replace(/\bIPS\b/g, 'I P S')
+      .replace(/\bBP\b/g, 'Business Partner').replace(/\bSST\b/g, 'S S T').replace(/\bRUT\b/g, 'RUT')
+      .replace(/ · /g, ', ').replace(/›/g, ', luego').replace(/\n{2,}/g, '. ').replace(/\n/g, '. ')
+      .replace(/\.\s*\./g, '.').replace(/\s{2,}/g, ' ').trim();
+  }
+
+  function crearMotor(KB, opciones) {
+    opciones = opciones || {};
+    var mostrarFuente = opciones.mostrarFuente !== false;
+    var vozDisponible = !!opciones.vozDisponible;
+    var umbral = opciones.umbral || 3;
+    var graficos = opciones.graficos || null; // generador de infografías (para el texto alternativo)
+
+    var porId = {};
+    KB.temas.forEach(function (t) { porId[t.id] = t; });
+    var catPorId = {};
+    KB.categorias.forEach(function (c) { catPorId[c.id] = c; });
+    var infografias = KB.infografias || [];
+    var infPorId = {}, infPorTema = {};
+    infografias.forEach(function (i) { infPorId[i.id] = i; if (i.tema) infPorTema[i.tema] = i; });
+
+    var indice = KB.temas.map(function (t) {
+      var claves = (t.claves || []).concat([t.titulo]);
+      return {
+        tema: t,
+        claves: claves.map(function (c) {
+          return { frase: normalizar(c), raices: raices(c), palabras: normalizar(c).trim().split(' ').length };
+        })
+      };
+    });
+
+    function nuevaSesion() {
+      return { iniciado: false, nomina: null, pendiente: null, ultimoTema: null, avisoMostrado: false, accesible: false, opciones: [] };
+    }
+
+    /* ---------- búsqueda ---------- */
+    function puntuar(texto) {
+      var nt = normalizar(texto), rt = raices(texto), res = [];
+      indice.forEach(function (it) {
+        var mejor = 0;
+        it.claves.forEach(function (c) {
+          var p = 0;
+          if (c.frase.trim() && nt.indexOf(c.frase) !== -1) p = 3 + c.palabras * 2;
+          else if (c.raices.length && c.raices.every(function (r) { return rt.indexOf(r) !== -1; })) p = c.raices.length * 1.5 + 1;
+          if (p > mejor) mejor = p;
+        });
+        if (mejor > 0) res.push({ tema: it.tema, puntaje: mejor });
+      });
+      res.sort(function (a, b) { return b.puntaje - a.puntaje; });
+      return res;
+    }
+    function categoriaPorTexto(texto) {
+      var nt = normalizar(texto), rt = raices(texto), hallada = null;
+      Object.keys(CLAVES_CATEGORIA).some(function (id) {
+        return CLAVES_CATEGORIA[id].some(function (c) {
+          var r = raices(c);
+          if (nt.indexOf(normalizar(c)) !== -1 || (r.length && r.every(function (x) { return rt.indexOf(x) !== -1; }))) { hallada = id; return true; }
+          return false;
+        });
+      });
+      return hallada;
+    }
+    function nominaPorTexto(texto) {
+      var nt = normalizar(texto);
+      if (/ administrativ/.test(nt)) return 'administrativa';
+      if (/ operativ/.test(nt) || / operari/.test(nt) || / planta /.test(nt)) return 'operativa';
+      if (/ impuls/.test(nt) || / mercad/.test(nt) || / mercaconsult/.test(nt) || / consultora/.test(nt) || / transferencist/.test(nt)) return 'impulso';
+      if (/ practicant/.test(nt) || / practica /.test(nt)) return 'practicante';
+      return null;
+    }
+
+    /* ---------- construcción de mensajes ---------- */
+    function msgTexto(t) { return { tipo: 'texto', texto: recortar(t, LIM.texto) }; }
+    function msgLista(texto, boton, secciones) {
+      var total = 0;
+      secciones = secciones.map(function (s) {
+        var filas = s.filas.slice(0, Math.max(0, LIM.filas - total)).map(function (f) {
+          return { id: f.id, titulo: recortar(f.titulo, LIM.filaTitulo), descripcion: recortar(f.descripcion || '', LIM.filaDesc) };
+        });
+        total += filas.length;
+        return { titulo: recortar(s.titulo, 24), filas: filas };
+      }).filter(function (s) { return s.filas.length; });
+      return { tipo: 'lista', texto: texto, boton: recortar(boton, LIM.boton), secciones: secciones };
+    }
+    function msgBotones(texto, botones) {
+      return { tipo: 'botones', texto: texto, botones: botones.slice(0, LIM.botones).map(function (b) { return { id: b.id, titulo: recortar(b.titulo, LIM.boton) }; }) };
+    }
+    function altDe(inf) {
+      if (graficos && graficos.textoAlternativo) return graficos.textoAlternativo(inf);
+      return inf.titulo + '. ' + (inf.subtitulo || '');
+    }
+    function msgImagen(inf) {
+      var alt = altDe(inf);
+      return { tipo: 'imagen', infografia: inf.id, titulo: inf.titulo, texto: recortar(alt, LIM.pie), alt: alt };
+    }
+    function nombreNomina(id) { var n = KB.nominas.filter(function (x) { return x.id === id; })[0]; return n ? n.titulo : id; }
+    function listaNominas(texto) {
+      return msgLista(texto || KB.mensajes.pedirGrupo, 'Elegir grupo', [{
+        titulo: 'Grupo de personal',
+        filas: KB.nominas.map(function (n) { return { id: 'nom:' + n.id, titulo: n.titulo, descripcion: n.descripcion }; })
+      }]);
+    }
+    var sesionActual = null;
+    function menuPrincipal(texto) {
+      var filas = KB.categorias.map(function (c) { return { id: 'cat:' + c.id, titulo: c.titulo, descripcion: c.descripcion }; });
+      if (infografias.length) filas.push({ id: 'cat:infografias', titulo: 'Infografías', descripcion: 'Beneficios, créditos y contactos en una imagen' });
+      filas.push({ id: 'persona', titulo: 'Hablar con una persona', descripcion: 'Contactos de Gestión Humana según tu grupo' });
+      filas.push({ id: 'acc', titulo: sesionActual && sesionActual.accesible ? 'Modo normal' : 'Modo accesible', descripcion: sesionActual && sesionActual.accesible ? 'Volver a las listas y botones' : 'Opciones numeradas, voz y descripciones' });
+      filas.push({ id: 'perfil', titulo: 'Cambiar mi grupo', descripcion: 'Ahora: ' + (sesionActual && sesionActual.nomina ? nombreNomina(sesionActual.nomina) : 'sin definir') });
+      return msgLista(texto || KB.mensajes.menu, 'Ver temas', [{ titulo: 'Temas', filas: filas }]);
+    }
+    function menuCategoria(catId) {
+      if (catId === 'infografias') return menuInfografias();
+      var c = catPorId[catId];
+      var filas = c.temas.map(function (id) { var t = porId[id]; return { id: 'tema:' + t.id, titulo: t.titulo, descripcion: t.descripcion }; });
+      filas.push({ id: 'menu', titulo: 'Volver al menú', descripcion: 'Ver todas las categorías' });
+      return msgLista('*' + c.titulo + '*\n' + KB.mensajes.categoria, 'Ver temas', [{ titulo: recortar(c.titulo, 24), filas: filas }]);
+    }
+    function menuInfografias() {
+      var filas = infografias.map(function (i) { return { id: 'inf:' + i.id, titulo: i.titulo, descripcion: i.subtitulo }; });
+      filas.push({ id: 'menu', titulo: 'Volver al menú', descripcion: 'Ver todas las categorías' });
+      return msgLista(KB.mensajes.infografiasMenu, 'Ver infografías', [{ titulo: 'Infografías', filas: filas }]);
+    }
+
+    function textoRespuesta(t, nomina) {
+      var r = t.respuesta, partes = [];
+      if (typeof r === 'string') partes.push(r);
+      else {
+        if (r.comun_antes) partes.push(r.comun_antes);
+        if (r[nomina]) partes.push(r[nomina]);
+        else if (nomina === 'practicante') partes.push(KB.mensajes.practicanteSinDato);
+        else if (r.default) partes.push(r.default);
+        if (r.comun_despues) partes.push(r.comun_despues);
+      }
+      var cuerpo = partes.join('\n\n');
+      if (t.validar) cuerpo += '\n\n_Nota: ' + t.validar + '_';
+      if (mostrarFuente) cuerpo += '\n\n_Fuente: ' + t.fuente + '_';
+      return cuerpo;
+    }
+    function dependeDeNomina(t) { return typeof t.respuesta === 'object'; }
+    function contactoPara(t, nomina) {
+      var d = KB.directorio;
+      if (t.categoria === 'creditos' || t.categoria === 'auxilios') return d.comun;
+      if (t.categoria === 'liderazgo') return d.bp;
+      return d[nomina] || d.administrativa;
+    }
+
+    function enviarInfografia(s, inf, salida) {
+      salida.mensajes.push(msgImagen(inf));
+      if (s.accesible && inf && altDe(inf).length > LIM.pie) salida.mensajes.push(msgTexto(altDe(inf)));
+      salida.mensajes.push(msgBotones(KB.mensajes.algoMas, [
+        { id: 'cat:infografias', titulo: 'Más infografías' },
+        { id: 'menu', titulo: 'Otra consulta' },
+        { id: 'fin', titulo: 'Terminar' }
+      ]));
+      salida.eventos.push({ tipo: 'infografia', infografia: inf.id });
+    }
+
+    function responderTema(s, t, salida) {
+      s.ultimoTema = t.id;
+      if (t.fase && t.fase > 1) {
+        salida.mensajes.push(msgTexto((t.apertura ? t.apertura + ' ' : '') + KB.mensajes.fase2 + '\n\n' + contactoPara(t, s.nomina) +
+          (mostrarFuente ? '\n\n_Fuente: ' + t.fuente + '_' : '')));
+        salida.mensajes.push(msgBotones(KB.mensajes.algoMas, [{ id: 'menu', titulo: 'Otra consulta' }, { id: 'persona', titulo: 'Más contactos' }, { id: 'fin', titulo: 'Terminar' }]));
+        salida.eventos.push({ tipo: 'derivada', motivo: 'fase2', tema: t.id });
+        return;
+      }
+      salida.mensajes.push(msgTexto(aperturaDe(t) + textoRespuesta(t, s.nomina)));
+      if (t.escalar) {
+        salida.mensajes.push(msgTexto(KB.mensajes.escalar + '\n' + contactoPara(t, s.nomina)));
+        salida.eventos.push({ tipo: 'escalada', tema: t.id });
+      }
+      var filas = (t.seguimiento || []).map(function (id) { return porId[id]; }).filter(Boolean)
+        .map(function (x) { return { id: 'tema:' + x.id, titulo: x.titulo, descripcion: x.descripcion }; });
+      var inf = infPorTema[t.id];
+      if (inf) filas.unshift({ id: 'inf:' + inf.id, titulo: 'Ver infografía', descripcion: inf.titulo + ' en una imagen' });
+      if (filas.length) {
+        filas.push({ id: 'menu', titulo: 'Menú principal', descripcion: 'Ver todas las categorías' });
+        salida.mensajes.push(msgLista(KB.mensajes.relacionados, 'Ver opciones', [{ titulo: 'Relacionados', filas: filas }]));
+      }
+      salida.mensajes.push(msgBotones(KB.mensajes.feedbackPregunta, [
+        { id: 'fb:si:' + t.id, titulo: 'Sí, me sirvió' },
+        { id: 'fb:no:' + t.id, titulo: 'No me sirvió' },
+        { id: 'menu', titulo: 'Otra consulta' }
+      ]));
+      salida.eventos.push({ tipo: 'respondida', tema: t.id, categoria: t.categoria, confianza: t.confianza, validar: !!t.validar });
+    }
+
+    function aperturaDe(t) {
+      if (t.apertura) return t.apertura + '\n\n';
+      var r = typeof t.respuesta === 'string' ? t.respuesta : (t.respuesta.comun_antes || '');
+      if (/^¡/.test(r)) return '';
+      var a = KB.mensajes.aperturas || [];
+      if (!a.length) return '';
+      var h = 0; for (var i = 0; i < t.id.length; i++) h = (h * 31 + t.id.charCodeAt(i)) % 997;
+      return a[h % a.length] + '\n\n';
+    }
+    function botonesCierre(texto) {
+      return msgBotones(texto, [{ id: 'menu', titulo: 'Otra consulta' }, { id: 'fin', titulo: 'Terminar' }]);
+    }
+    function pedirCalificacion(s, salida) {
+      s.esperandoCalificacion = true;
+      var etiquetas = ['Muy insatisfecho', 'Insatisfecho', 'Neutral', 'Satisfecho', 'Muy satisfecho'];
+      salida.mensajes.push(msgLista(KB.mensajes.pedirCalificacion, 'Calificar', [{
+        titulo: 'Tu calificación',
+        filas: etiquetas.map(function (e, i) { return { id: 'cal:' + (i + 1), titulo: (i + 1) + ' · ' + e, descripcion: '★★★★★'.slice(0, i + 1) }; })
+      }]));
+      salida.eventos.push({ tipo: 'cierre' });
+    }
+    function calificar(s, valor, salida) {
+      s.esperandoCalificacion = false;
+      s.calificacion = valor;
+      salida.eventos.push({ tipo: 'calificacion', valor: valor, tema: s.ultimoTema });
+      if (valor <= 2) {
+        var d = KB.directorio;
+        salida.mensajes.push(msgTexto(KB.mensajes.calificacionBaja + '\n\n' + d.comun + (s.nomina && d[s.nomina] ? '\n\n' + d[s.nomina] : '')));
+      } else salida.mensajes.push(msgTexto(KB.mensajes.calificacionGracias));
+      s.opciones = [];
+    }
+
+    function sinInformacion(s, texto, salida) {
+      salida.mensajes.push(msgTexto(KB.mensajes.sinInformacion + '\n\n' + KB.mensajes.sinInformacionAyuda));
+      salida.mensajes.push(menuPrincipal('Estos son los temas en los que sí te puedo ayudar:'));
+      salida.eventos.push({ tipo: 'sin_info', texto: texto });
+    }
+    function directorio(s, salida) {
+      var d = KB.directorio, partes = ['*' + d.titulo + '*', d.comun];
+      if (s.nomina && d[s.nomina]) partes.push(d[s.nomina]);
+      else partes.push(d.administrativa, d.operativa, d.impulso);
+      partes.push(d.bp, KB.mensajes.aviso);
+      salida.mensajes.push(msgTexto(partes.join('\n\n')));
+      salida.mensajes.push(botonesCierre(KB.mensajes.algoMas));
+      salida.eventos.push({ tipo: 'derivada', motivo: 'solicitud' });
+    }
+    function cambiarAccesible(s, activo, salida) {
+      s.accesible = activo;
+      salida.mensajes.push(msgTexto(activo ? KB.mensajes.accesibleOn.replace('{voz}', vozDisponible ? KB.mensajes.accesibleVoz : '') : KB.mensajes.accesibleOff));
+      salida.mensajes.push(menuPrincipal());
+      salida.eventos.push({ tipo: 'accesible', activo: activo });
+    }
+
+    function buscarInfografia(texto) {
+      var limpio = normalizar(texto).replace(/ (infografias?|imagen(es)?|graficos?|resumen visual|en una) /g, ' ');
+      var r = puntuar(limpio);
+      if (r.length && infPorTema[r[0].tema.id]) return infPorTema[r[0].tema.id];
+      var rt = raices(limpio), mejor = null, pm = 0;
+      infografias.forEach(function (i) {
+        var ri = raices(i.titulo + ' ' + (i.subtitulo || ''));
+        var p = rt.filter(function (x) { return ri.indexOf(x) !== -1; }).length;
+        if (p > pm) { pm = p; mejor = i; }
+      });
+      return mejor;
+    }
+
+    /* ---------- búsqueda por texto libre ---------- */
+    function buscarYResponder(s, texto, salida) {
+      var nt = normalizar(texto);
+      var exacto = KB.temas.filter(function (t) { return normalizar(t.titulo) === nt; })[0];
+      if (exacto) return responderTema(s, exacto, salida);
+      var cat = KB.categorias.filter(function (c) { return normalizar(c.titulo) === nt; })[0];
+      if (cat) { salida.mensajes.push(menuCategoria(cat.id)); salida.eventos.push({ tipo: 'aclaracion', categoria: cat.id }); return; }
+
+      if (infografias.length && PALABRAS_INFOGRAFIA.test(nt)) {
+        var inf = buscarInfografia(texto);
+        if (inf) return enviarInfografia(s, inf, salida);
+        salida.mensajes.push(menuInfografias()); salida.eventos.push({ tipo: 'aclaracion', categoria: 'infografias' }); return;
+      }
+
+      var r = puntuar(texto);
+      if (!r.length || r[0].puntaje < umbral) {
+        var c = categoriaPorTexto(texto);
+        if (c) { salida.mensajes.push(menuCategoria(c)); salida.eventos.push({ tipo: 'aclaracion', categoria: c, texto: texto }); return; }
+        return sinInformacion(s, texto, salida);
+      }
+      var top = r[0];
+      var rivales = r.slice(1).filter(function (x) {
+        return x.puntaje >= top.puntaje * 0.85 && (top.tema.seguimiento || []).indexOf(x.tema.id) === -1;
+      });
+      if (rivales.length) {
+        var ops = [top].concat(rivales).slice(0, 4);
+        salida.mensajes.push(msgLista(KB.mensajes.ambigua, 'Ver opciones', [{
+          titulo: 'Posibles temas',
+          filas: ops.map(function (o) { return { id: 'tema:' + o.tema.id, titulo: o.tema.titulo, descripcion: o.tema.descripcion }; })
+            .concat([{ id: 'menu', titulo: 'Ninguno de estos', descripcion: 'Ver el menú completo' }])
+        }]));
+        salida.eventos.push({ tipo: 'aclaracion', opciones: ops.map(function (o) { return o.tema.id; }), texto: texto });
+        return;
+      }
+      responderTema(s, top.tema, salida);
+    }
+
+    function aplicarNomina(s, nom, salida) {
+      s.nomina = nom;
+      salida.eventos.push({ tipo: 'perfil', nomina: nom });
+      var conf = KB.mensajes.perfilGuardado.replace('{nomina}', nombreNomina(nom));
+      if (!s.avisoMostrado) { conf += '\n\n' + KB.mensajes.aviso; s.avisoMostrado = true; }
+      salida.mensajes.push(msgTexto(conf));
+      if (s.pendiente) { var p = s.pendiente; s.pendiente = null; buscarYResponder(s, p, salida); }
+      else salida.mensajes.push(menuPrincipal());
+    }
+
+    /* ---------- presentación final según el modo ---------- */
+    function idsDe(m) {
+      if (m.tipo === 'lista') return [].concat.apply([], m.secciones.map(function (sec) { return sec.filas.map(function (f) { return { id: f.id, titulo: f.titulo, descripcion: f.descripcion }; }); }));
+      if (m.tipo === 'botones') return m.botones.map(function (b) { return { id: b.id, titulo: b.titulo }; });
+      return [];
+    }
+    function finalizar(s, salida) {
+      // Las opciones del último mensaje interactivo se pueden elegir escribiendo o diciendo su número.
+      var interactivos = salida.mensajes.filter(function (m) { return m.tipo === 'lista' || m.tipo === 'botones'; });
+      if (interactivos.length) {
+        var ultimo = interactivos[interactivos.length - 1];
+        var anterior = interactivos.length > 1 ? interactivos[interactivos.length - 2] : null;
+        // Si el último es solo el "¿te sirvió?", las opciones numeradas útiles son las de la lista anterior más esas.
+        var fusionar = (anterior && ultimo.tipo === 'botones' && anterior.tipo === 'lista') ? anterior : null;
+        var ops = fusionar ? idsDe(anterior).concat(idsDe(ultimo)) : idsDe(ultimo);
+        s.opciones = ops.map(function (o) { return o.id; });
+        if (s.accesible) {
+          var n = 0, nuevos = [];
+          salida.mensajes.forEach(function (m) {
+            if (m.tipo !== 'lista' && m.tipo !== 'botones') { nuevos.push(m); return; }
+            var propias = idsDe(m), deEste = (m === ultimo || m === fusionar);
+            if (!deEste) { nuevos.push(msgTexto(m.texto)); return; }
+            var lineas = propias.map(function (o) { n++; return n + '. ' + o.titulo + (o.descripcion ? ': ' + o.descripcion : ''); });
+            nuevos.push(msgTexto(m.texto + '\n\n' + lineas.join('\n') + (m === ultimo ? '\n\n_Responde con el número de la opción._' : '')));
+          });
+          salida.mensajes = nuevos;
+        }
+      }
+      salida.modo = s.accesible ? 'accesible' : 'normal';
+      return salida;
+    }
+
+    /* ---------- punto de entrada ---------- */
+    function procesar(s, entrada) {
+      sesionActual = s;
+      var salida = { mensajes: [], eventos: [] };
+      entrada = entrada || { tipo: 'texto', texto: '' };
+
+      // Un número (o "la dos", "opción tres") elige una de las últimas opciones mostradas.
+      if (entrada.tipo === 'texto' && s.opciones && s.opciones.length) {
+        var k = numeroElegido(normalizar(entrada.texto));
+        if (k && k >= 1 && k <= s.opciones.length) entrada = { tipo: 'opcion', id: s.opciones[k - 1], porNumero: true };
+      }
+
+      if (entrada.tipo === 'opcion') {
+        var id = entrada.id || '';
+        if (!s.iniciado) s.iniciado = true;
+        if (id.indexOf('nom:') === 0) { aplicarNomina(s, id.slice(4), salida); return finalizar(s, salida); }
+        if (id === 'menu') { salida.mensajes.push(menuPrincipal()); return finalizar(s, salida); }
+        if (id === 'persona') { directorio(s, salida); return finalizar(s, salida); }
+        if (id === 'perfil') { salida.mensajes.push(listaNominas(KB.mensajes.cambiarGrupo)); return finalizar(s, salida); }
+        if (id === 'fin') { pedirCalificacion(s, salida); return finalizar(s, salida); }
+        if (id.indexOf('cal:') === 0) { calificar(s, Number(id.slice(4)), salida); return finalizar(s, salida); }
+        if (id === 'acc') { cambiarAccesible(s, !s.accesible, salida); return finalizar(s, salida); }
+        if (id.indexOf('inf:') === 0 && infPorId[id.slice(4)]) { enviarInfografia(s, infPorId[id.slice(4)], salida); return finalizar(s, salida); }
+        if (id.indexOf('cat:') === 0 && (catPorId[id.slice(4)] || id === 'cat:infografias')) { salida.mensajes.push(menuCategoria(id.slice(4))); return finalizar(s, salida); }
+        if (id.indexOf('tema:') === 0 && porId[id.slice(5)]) {
+          var t = porId[id.slice(5)];
+          if (!s.nomina && dependeDeNomina(t)) { s.pendiente = t.titulo; salida.mensajes.push(listaNominas(KB.mensajes.pedirGrupoAntes)); return finalizar(s, salida); }
+          responderTema(s, t, salida); return finalizar(s, salida);
+        }
+        if (id.indexOf('fb:') === 0) {
+          var partes = id.split(':'), util = partes[1] === 'si', tema = porId[partes[2]];
+          salida.eventos.push({ tipo: 'feedback', util: util, tema: partes[2] });
+          if (util) salida.mensajes.push(botonesCierre(KB.mensajes.feedbackSi));
+          else {
+            salida.mensajes.push(msgTexto(KB.mensajes.feedbackNo + '\n\n' + (tema ? contactoPara(tema, s.nomina) : KB.directorio.comun)));
+            salida.mensajes.push(botonesCierre(KB.mensajes.algoMas));
+            salida.eventos.push({ tipo: 'derivada', motivo: 'feedback', tema: partes[2] });
+          }
+          return finalizar(s, salida);
+        }
+        salida.mensajes.push(menuPrincipal());
+        return finalizar(s, salida);
+      }
+
+      var texto = String(entrada.texto || '').trim();
+      var nt = normalizar(texto);
+
+      // El modo accesible se puede pedir en cualquier momento, incluso antes de elegir el grupo de personal.
+      if (esComando(nt, CMD.accesibleOn)) {
+        if (!s.iniciado) { s.iniciado = true; }
+        s.accesible = true;
+        salida.mensajes.push(msgTexto(KB.mensajes.accesibleOn.replace('{voz}', vozDisponible ? KB.mensajes.accesibleVoz : '')));
+        salida.eventos.push({ tipo: 'accesible', activo: true });
+        if (!s.nomina) salida.mensajes.push(listaNominas(KB.mensajes.pedirGrupoPrimero));
+        else salida.mensajes.push(menuPrincipal());
+        return finalizar(s, salida);
+      }
+      if (esComando(nt, CMD.accesibleOff)) { cambiarAccesible(s, false, salida); return finalizar(s, salida); }
+
+      if (!s.iniciado) {
+        s.iniciado = true;
+        var nom0 = nominaPorTexto(texto);
+        if (!esComando(nt, CMD.saludo) && texto && (!nom0 || puntuar(texto).length || categoriaPorTexto(texto) || PALABRAS_INFOGRAFIA.test(nt))) s.pendiente = texto;
+        salida.mensajes.push(msgTexto(KB.mensajes.bienvenida));
+        if (nom0) { aplicarNomina(s, nom0, salida); return finalizar(s, salida); }
+        salida.mensajes.push(listaNominas());
+        return finalizar(s, salida);
+      }
+      if (!s.nomina) {
+        var nom = nominaPorTexto(texto);
+        if (nom) {
+          if (puntuar(texto).length || categoriaPorTexto(texto)) s.pendiente = texto;
+          aplicarNomina(s, nom, salida); return finalizar(s, salida);
+        }
+        if (texto && !esComando(nt, CMD.saludo)) s.pendiente = texto;
+        salida.mensajes.push(listaNominas(KB.mensajes.pedirGrupoPrimero));
+        return finalizar(s, salida);
+      }
+      if (esComando(nt, CMD.saludo)) { salida.mensajes.push(menuPrincipal('¡Hola de nuevo! ' + KB.mensajes.menu)); return finalizar(s, salida); }
+      if (esComando(nt, CMD.menu)) { salida.mensajes.push(menuPrincipal()); return finalizar(s, salida); }
+      if (esComando(nt, CMD.perfil)) { salida.mensajes.push(listaNominas(KB.mensajes.cambiarGrupo)); return finalizar(s, salida); }
+      if (esComando(nt, CMD.fin)) { pedirCalificacion(s, salida); return finalizar(s, salida); }
+      if (esComando(nt, CMD.persona)) { directorio(s, salida); return finalizar(s, salida); }
+      if (esComando(nt, CMD.gracias)) { salida.mensajes.push(botonesCierre(KB.mensajes.gracias)); return finalizar(s, salida); }
+
+      buscarYResponder(s, texto, salida);
+      return finalizar(s, salida);
+    }
+
+    /** Texto único para leer en voz alta todos los mensajes de una salida. */
+    function guionDeVoz(salida) {
+      var n = 0;
+      return salida.mensajes.map(function (m) {
+        if (m.tipo === 'imagen') return 'Te envío la infografía ' + m.titulo + '. ' + textoParaVoz(m.alt);
+        if (m.tipo === 'texto') return textoParaVoz(m.texto);
+        var ops = idsDe(m).map(function (o) { n++; return 'Opción ' + n + ': ' + o.titulo; });
+        return textoParaVoz(m.texto) + '. ' + ops.join('. ') + '. Responde con el número.';
+      }).join(' ');
+    }
+
+    return { procesar: procesar, nuevaSesion: nuevaSesion, puntuar: puntuar, normalizar: normalizar, guionDeVoz: guionDeVoz, LIM: LIM };
+  }
+
+  var api = { crearMotor: crearMotor, textoParaVoz: textoParaVoz };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+  else { root.SONIA_MOTOR = api; }
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+{
+const KB = window.SONIA_KB;
+const G = window.SONIA_GRAFICOS;
+const motor = window.SONIA_MOTOR.crearMotor(KB, { graficos: G, vozDisponible: true });
+const $ = id => document.getElementById(id);
+const porId = Object.fromEntries(KB.temas.map(t => [t.id, t]));
+const infPorId = Object.fromEntries(KB.infografias.map(i => [i.id, i]));
+let s = motor.nuevaSesion();
+let cola = Promise.resolve();
+let ultimaPregunta = null;
+let leer = false;
+const met = { consultas: 0, respondida: 0, aclaracion: 0, derivada: 0, sin_info: 0, infografia: 0, satisfaccion: '–' };
+const notas = [];
+const KPI = [['consultas','Consultas'],['respondida','Respondidas'],['aclaracion','Aclaradas'],['derivada','Derivadas o escaladas'],['sin_info','Sin información'],['satisfaccion','Satisfacción (1 a 5)']];
+
+const ESC = { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' };
+const esc = t => String(t).replace(/[&<>"]/g, c => ESC[c]);
+function fmt(t){
+  let h = esc(t);
+  h = h.replace(/(https?:\/\/[^\s<]+)/g, u => '<a href="' + u + '" target="_blank" rel="noopener">' + (u.length > 48 ? u.slice(0, 45) + '…' : u) + '</a>');
+  h = h.replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|[\s(])_([^_\n]+)_/g, '$1<i>$2</i>');
+  return h.replace(/\n/g, '<br>');
+}
+const hora = () => new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+function burbuja(html, lado, clase){
+  const d = document.createElement('div'); d.className = 'b ' + lado + (clase ? ' ' + clase : '');
+  d.innerHTML = html + '<span class="t">' + hora() + '</span>';
+  $('msgs').appendChild(d); bajar(); return d;
+}
+function bajar(){ const m = $('msgs'); m.scrollTop = m.scrollHeight; }
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+function pintar(m){
+  if (m.tipo === 'texto') { burbuja(fmt(m.texto), 'in'); return; }
+  if (m.tipo === 'imagen') {
+    const inf = infPorId[m.infografia];
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(G.generarSVG(inf));
+    const d = burbuja('<img src="' + url + '" alt="' + esc(m.alt) + '"><div class="cap">' + fmt(m.texto) + '</div>', 'in', 'img');
+    d.querySelector('img').onclick = () => { $('zoomImg').src = url; $('zoomImg').alt = m.alt; $('zoom').classList.add('on'); };
+    return;
+  }
+  burbuja(fmt(m.texto), 'in');
+  const a = document.createElement('div'); a.className = 'acts';
+  if (m.tipo === 'botones') {
+    m.botones.forEach(bt => { const b = document.createElement('button'); b.type = 'button'; b.textContent = bt.titulo; b.onclick = () => { bloquear(a); enviar({ tipo: 'opcion', id: bt.id }, bt.titulo); }; a.appendChild(b); });
+  } else {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '☰  ' + m.boton;
+    b.onclick = () => abrirLista(m, a); a.appendChild(b);
+  }
+  $('msgs').appendChild(a); bajar();
+}
+function bloquear(a){ a.querySelectorAll('button').forEach(b => b.disabled = true); }
+function abrirLista(m, a){
+  let n = 0;
+  $('sheetT').textContent = m.boton;
+  $('sheetB').innerHTML = m.secciones.map(sec => '<h4>' + esc(sec.titulo) + '</h4>' + sec.filas.map(f => { n++;
+    return '<button type="button" class="row" data-id="' + esc(f.id) + '" data-t="' + esc(f.titulo) + '"><span class="n" aria-hidden="true">' + n + '</span><span>' + esc(f.titulo) + (f.descripcion ? '<small>' + esc(f.descripcion) + '</small>' : '') + '</span></button>'; }).join('')).join('');
+  $('sheetB').querySelectorAll('.row').forEach(r => r.onclick = () => { cerrar(); bloquear(a); enviar({ tipo: 'opcion', id: r.dataset.id }, r.dataset.t); });
+  $('sheet').classList.add('on'); $('shade').classList.add('on');
+  const first = $('sheetB').querySelector('.row'); if (first) first.focus();
+}
+function cerrar(){ $('sheet').classList.remove('on'); $('shade').classList.remove('on'); }
+$('sheetX').onclick = cerrar; $('shade').onclick = cerrar;
+$('zoom').onclick = () => $('zoom').classList.remove('on');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrar(); $('zoom').classList.remove('on'); } });
+
+/* ---------- voz: lectura en voz alta ---------- */
+const tts = 'speechSynthesis' in window ? window.speechSynthesis : null;
+function vozEs(){
+  if (!tts) return null;
+  const vs = tts.getVoices();
+  return vs.find(v => /es[-_]CO/i.test(v.lang)) || vs.find(v => /es[-_](MX|US|419)/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null;
+}
+function hablar(texto){
+  if (!tts || !leer || !texto) return;
+  try { tts.cancel(); const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-CO'; const v = vozEs(); if (v) u.voice = v; u.rate = 1; tts.speak(u); } catch (e) { /* sin voz */ }
+}
+function ponerLectura(on){ leer = on && !!tts; $('tVoz').setAttribute('aria-pressed', String(leer)); if (!leer && tts) tts.cancel(); }
+
+/* ---------- voz: dictado ---------- */
+const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+let reco = null, escuchando = false;
+function avisoMic(msg){ $('vozNota').textContent = msg; $('vozNota').classList.add('warn'); }
+$('mic').onclick = () => {
+  if (!Reco) { avisoMic('Este navegador no permite dictar por voz. Abra demo/index.html en Chrome o Edge para hablarle a SonIA. La lectura en voz alta sí funciona aquí.'); return; }
+  if (escuchando && reco) { reco.stop(); return; }
+  try {
+    reco = new Reco(); reco.lang = 'es-CO'; reco.interimResults = true; reco.maxAlternatives = 1;
+    reco.onstart = () => { escuchando = true; $('mic').classList.add('on'); $('mic').setAttribute('aria-pressed', 'true'); $('txt').placeholder = 'Escuchando…'; };
+    reco.onresult = ev => { const r = ev.results[ev.results.length - 1]; $('txt').value = r[0].transcript; if (r.isFinal) { const v = r[0].transcript.trim(); $('txt').value = ''; if (v) { ponerLectura(true); enviar({ tipo: 'texto', texto: v, porVoz: true }, v, true); } } };
+    reco.onerror = ev => { avisoMic(ev.error === 'not-allowed' || ev.error === 'service-not-allowed'
+      ? 'El micrófono no está permitido en esta vista. Abra demo/index.html en Chrome o Edge y permita el micrófono para hablarle a SonIA. La lectura en voz alta sí funciona aquí.'
+      : 'No se pudo usar el micrófono (' + ev.error + '). Intente de nuevo o escriba la pregunta.'); };
+    reco.onend = () => { escuchando = false; $('mic').classList.remove('on'); $('mic').setAttribute('aria-pressed', 'false'); $('txt').placeholder = 'Escribe o dicta tu pregunta'; };
+    reco.start();
+  } catch (e) { avisoMic('No se pudo iniciar el dictado en esta vista. Abra demo/index.html en Chrome o Edge.'); }
+};
+
+/* ---------- conversación ---------- */
+function enviar(entrada, visible, porVoz){
+  cola = cola.then(async () => {
+    burbuja((porVoz ? '<span class="voz">Nota de voz transcrita</span><br>' : '') + fmt(visible), 'out');
+    if (entrada.tipo === 'texto') { ultimaPregunta = entrada.texto; met.consultas++; }
+    const sal = motor.procesar(s, entrada);
+    eventos(sal.eventos);
+    for (const m of sal.mensajes) {
+      const ty = document.createElement('div'); ty.className = 'typing'; ty.innerHTML = '<span></span><span></span><span></span>';
+      $('msgs').appendChild(ty); bajar();
+      await espera(Math.min(900, 280 + (m.texto || '').length * 0.5));
+      ty.remove(); pintar(m);
+    }
+    if (leer) hablar(motor.guionDeVoz(sal));
+    perfil(); $('tAcc').setAttribute('aria-pressed', String(!!s.accesible));
+  });
+  return cola;
+}
+function eventos(ev){
+  ev.forEach(e => {
+    if (e.tipo === 'respondida') { met.respondida++; traza(porId[e.tema], 'Respondida'); }
+    if (e.tipo === 'aclaracion') met.aclaracion++;
+    if (e.tipo === 'sin_info') { met.sin_info++; trazaSinInfo(e.texto); }
+    if (e.tipo === 'derivada') { met.derivada++; if (e.tema && e.motivo !== 'feedback') traza(porId[e.tema], e.motivo === 'fase2' ? 'Derivada · tema de fase 2' : 'Derivada'); }
+    if (e.tipo === 'escalada') met.derivada++;
+    if (e.tipo === 'infografia') { met.infografia++; trazaInf(infPorId[e.infografia]); }
+    if (e.tipo === 'calificacion') { notas.push(e.valor); met.satisfaccion = (notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(1).replace('.', ','); trazaCal(e.valor); }
+  });
+  kpis();
+}
+function kpis(){ $('kpis').innerHTML = KPI.map(([k, l]) => '<div class="kpi"><b>' + met[k] + '</b><span>' + l + '</span></div>').join(''); }
+function traza(t, estado){
+  if (!t) return;
+  $('trace').innerHTML = '<dl><dt>Resultado</dt><dd>' + estado + (t.escalar ? ' · se escala a una persona' : '') + '</dd><dt>Tema</dt><dd>' + esc(t.titulo) + '</dd><dt>Fuente</dt><dd>' + esc(t.fuente) + '</dd><dt>Responsable</dt><dd>' + esc(t.responsable) +
+    '</dd><dt>Confianza</dt><dd><span class="badge ' + t.confianza + '">' + t.confianza + '</span></dd>' + (t.validar ? '<dt>Por validar</dt><dd>' + esc(t.validar) + '</dd>' : '') + '</dl>';
+}
+function trazaInf(i){
+  if (!i) return;
+  $('trace').innerHTML = '<dl><dt>Resultado</dt><dd>Infografía enviada</dd><dt>Infografía</dt><dd>' + esc(i.titulo) + '</dd><dt>Fuente</dt><dd>' + esc(i.fuente) + '</dd><dt>Accesibilidad</dt><dd>Lleva la descripción completa como texto alternativo y pie de foto.</dd>' + (i.nota ? '<dt>Por validar</dt><dd>' + esc(i.nota) + '</dd>' : '') + '</dl>';
+}
+function trazaCal(v){
+  $('trace').innerHTML = '<dl><dt>Resultado</dt><dd>Conversación cerrada</dd><dt>Calificación</dt><dd><b>' + v + ' de 5</b> ' + '★★★★★'.slice(0, v) + '</dd><dt>Qué hizo</dt><dd>' + (v <= 2 ? 'Agradeció, reconoció que no ayudó como se esperaba y ofreció hablar con una persona.' : 'Agradeció la calificación y dejó la puerta abierta para otra consulta.') + '</dd></dl>';
+}
+function trazaSinInfo(txt){
+  $('trace').innerHTML = '<dl><dt>Resultado</dt><dd>Sin información en los documentos</dd><dt>Pregunta</dt><dd>' + esc(txt || '') + '</dd><dt>Qué hizo</dt><dd>Usó el mensaje oficial de no disponibilidad y ofreció contactos y menú. No inventó una respuesta.</dd></dl>';
+}
+
+const SEG = [['administrativa','Administrativo'],['operativa','Operativo'],['impulso','Impulso y mercadeo'],['practicante','Practicante']];
+function perfil(){
+  $('seg').innerHTML = SEG.map(([id, l]) => '<button type="button" data-n="' + id + '" aria-pressed="' + (s.nomina === id) + '">' + l + '</button>').join('');
+  $('seg').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const nuevo = b.dataset.n; if (s.nomina === nuevo) return;
+    const habia = !!s.nomina; s.iniciado = true; s.nomina = nuevo; s.avisoMostrado = true; perfil();
+    burbuja('<i>Grupo de personal de la prueba: ' + SEG.find(x => x[0] === nuevo)[1].toLowerCase() + '</i>', 'out');
+    if (ultimaPregunta && habia) enviar({ tipo: 'texto', texto: ultimaPregunta }, ultimaPregunta);
+  });
+}
+
+const PASOS = [
+  ['Primer contacto', 'Saludo y grupo de personal', 'Hola'],
+  ['Certificado laboral', 'Cambia según el grupo de personal', 'Necesito un certificado laboral para el banco'],
+  ['Crédito para estudiar', 'Requisitos, monto, plazo y fuente', '¿Me prestan para estudiar en la universidad?'],
+  ['Momento de vida', 'Reúne auxilio, EPS y caja', 'Tuve un hijo, ¿qué debo hacer?'],
+  ['Infografía', 'Créditos en una imagen de Prebel', 'Infografía de los créditos', true],
+  ['Modo accesible', 'Opciones numeradas y voz', 'Modo accesible', true],
+  ['Responder con un número', 'Como lo haría una persona ciega', '4', true],
+  ['Pregunta ambigua', 'Pregunta en lugar de adivinar', 'predial'],
+  ['Fuera de alcance', 'No inventa: mensaje oficial', '¿Cuál es el salario mínimo?'],
+  ['Dato en validación', 'Responde y advierte la contradicción', 'Me incapacitaron, ¿a dónde la mando?'],
+  ['Caso para una persona', 'Accidente: orienta y escala', 'Me caí en la planta'],
+  ['Tema de fase 2', 'Lo reconoce y deriva', '¿Tengo seguro de vida?'],
+  ['Cerrar y calificar', 'Pide calificar de 1 a 5', 'Gracias, eso es todo', true]
+];
+$('steps').innerHTML = PASOS.map((p, i) => '<button type="button" class="step' + (p[3] ? ' nuevo' : '') + '" data-i="' + i + '"><b>' + (i + 1) + '. ' + p[0] + '</b><span>' + p[1] + '</span></button>').join('');
+$('steps').querySelectorAll('.step').forEach(b => b.onclick = () => {
+  b.classList.add('done'); const p = PASOS[+b.dataset.i];
+  if (p[0] === 'Modo accesible') ponerLectura(true);
+  enviar({ tipo: 'texto', texto: p[2] }, p[2]);
+});
+
+$('tAcc').onclick = () => { const on = !s.accesible; if (on) ponerLectura(true); enviar({ tipo: 'texto', texto: on ? 'modo accesible' : 'modo normal' }, on ? 'Modo accesible' : 'Modo normal'); };
+$('tVoz').onclick = () => { if (!tts) { avisoMic('Este navegador no tiene lectura en voz alta.'); return; } ponerLectura(!leer); if (leer) hablar('Lectura en voz alta activada.'); };
+$('tGrande').onclick = () => { const on = !document.body.classList.contains('grande'); document.body.classList.toggle('grande', on); $('tGrande').setAttribute('aria-pressed', String(on)); };
+$('form').addEventListener('submit', e => { e.preventDefault(); const v = $('txt').value.trim(); if (!v) return; $('txt').value = ''; enviar({ tipo: 'texto', texto: v }, v); });
+$('reset').onclick = () => {
+  cola = cola.then(() => { s = motor.nuevaSesion(); ultimaPregunta = null; Object.keys(met).forEach(k => met[k] = 0); met.satisfaccion = '–'; notas.length = 0; $('msgs').innerHTML = ''; kpis(); perfil(); if (tts) tts.cancel();
+    $('tAcc').setAttribute('aria-pressed', 'false');
+    $('trace').innerHTML = '<p class="empty">Aún no hay respuestas. Empiece por "Primer contacto".</p>'; document.querySelectorAll('.step.done').forEach(x => x.classList.remove('done')); });
+};
+if (tts && tts.onvoiceschanged !== undefined) tts.onvoiceschanged = () => {};
+$('kbv').textContent = KB.version;
+$('ntemas').textContent = KB.temas.filter(t => !t.fase || t.fase === 1).length;
+$('ninf').textContent = KB.infografias.length;
+kpis(); perfil();
+}
+</script>
+</body>
+</html>

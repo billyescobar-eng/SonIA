@@ -1,0 +1,21 @@
+{
+  "name": "sonia-chatbot-prebel",
+  "version": "0.1.0",
+  "description": "SonIA: chatbot de Gestión Humana de Prebel, compatible con WhatsApp Cloud API",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  },
+  "scripts": {
+    "test": "node pruebas/pruebas.js",
+    "demo": "node herramientas/construir_demo.js",
+    "simulado": "node canales/whatsapp/servidor.js --simulado",
+    "start": "node canales/whatsapp/servidor.js",
+    "verificar-fuentes": "node herramientas/verificar_fuentes.js",
+    "verificar-cifras": "node herramientas/verificar_cifras.js"
+  }
+}
