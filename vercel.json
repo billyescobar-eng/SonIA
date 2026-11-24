@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "buildCommand": "npm run demo",
+  "outputDirectory": "demo",
+  "installCommand": "npm install --omit=optional"
+}
