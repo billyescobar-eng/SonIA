@@ -121,6 +121,17 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-
 .cols ul{margin:0;padding-left:18px;color:var(--mut);font-size:15px}
 .cols li{margin-bottom:6px}
 .note{font-size:13px;color:var(--mut);margin-top:24px}
+/* temas pendientes por validar */
+.sub{font-size:17px;font-weight:700;margin:30px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sub .cuenta{font-size:13px;font-weight:700;color:var(--noche);background:var(--coral);border-radius:10px;padding:1px 9px}
+.sub + .hint{margin:0 0 12px}
+.pend{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{border:1px solid var(--rule);border-left:4px solid var(--coral);border-radius:10px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.card.f2{border-left-color:var(--pri)}
+.card h4{margin:0;font-size:16px;line-height:1.3}
+.card p{margin:0;font-size:14.5px}
+.card .meta{font-size:13px;color:var(--mut)}
+.card .tog{align-self:flex-start;margin-top:auto;min-height:40px;padding:6px 12px;font-size:13.5px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:980px){.bench{grid-template-columns:minmax(0,1fr)}.phone{max-width:420px;width:100%;margin:0 auto}.flow{grid-template-columns:minmax(0,1fr)}.node::after{display:none}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.screen{height:72vh}}
@@ -183,6 +194,22 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-
     <div class="trace" id="trace"><p class="empty">Aún no hay respuestas. Empiece por "Primer contacto".</p></div>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="pendT">
+ <div class="wrap">
+  <h2 id="pendT">Temas pendientes por validar</h2>
+  <p class="lede">Estos temas dependen de una validación de Gestión Humana. SonIA los responde con un aviso, o los reconoce y deriva sin inventar. La lista sale de la base de conocimiento: cuando un área valida un dato y se cierra la brecha, el tema desaparece de aquí. Use «Probar en el chat» para ver lo que recibe el colaborador.</p>
+  <h3 class="sub">Responden con aviso de validación <span class="cuenta" id="nVal"></span></h3>
+  <p class="hint">El colaborador recibe la respuesta documentada y una nota con lo que está en validación.</p>
+  <div class="pend" id="pVal"></div>
+  <h3 class="sub">Infografías con nota de validación <span class="cuenta" id="nInf"></span></h3>
+  <p class="hint">La imagen se envía con la nota en su descripción.</p>
+  <div class="pend" id="pInf"></div>
+  <h3 class="sub">Fase 2: SonIA reconoce el tema y deriva <span class="cuenta" id="nF2"></span></h3>
+  <p class="hint">Están en los documentos, pero aún no se responden en el MVP: SonIA lo dice con honestidad y da el contacto responsable.</p>
+  <div class="pend" id="pF2"></div>
  </div>
 </section>
 
@@ -406,6 +433,31 @@ $('reset').onclick = () => {
     $('tAcc').setAttribute('aria-pressed', 'false');
     $('trace').innerHTML = '<p class="empty">Aún no hay respuestas. Empiece por "Primer contacto".</p>'; document.querySelectorAll('.step.done').forEach(x => x.classList.remove('done')); });
 };
+/* ---------- temas pendientes por validar (se generan desde la base de conocimiento) ---------- */
+function probarEnChat(id, titulo){
+  document.querySelector('.phone').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  enviar({ tipo: 'opcion', id: id }, titulo);
+  $('txt').focus({ preventScroll: true });
+}
+function tarjeta(o){
+  return '<article class="card' + (o.f2 ? ' f2' : '') + '"><h4>' + esc(o.titulo) + '</h4>' +
+    (o.texto ? '<p>' + esc(o.texto) + '</p>' : '') +
+    '<p class="meta">Fuente: ' + esc(o.fuente) + (o.responsable ? '<br>Responsable: ' + esc(o.responsable) : '') +
+    (o.confianza ? '<br>Confianza: <span class="badge ' + esc(o.confianza) + '">' + esc(o.confianza) + '</span>' : '') + '</p>' +
+    '<button type="button" class="tog" data-id="' + esc(o.id) + '" data-t="' + esc(o.titulo) + '" aria-label="Probar en el chat: ' + esc(o.titulo) + '">Probar en el chat</button></article>';
+}
+function pendientes(){
+  const val = KB.temas.filter(t => t.validar && (!t.fase || t.fase === 1));
+  const inf = KB.infografias.filter(i => i.nota);
+  const f2 = KB.temas.filter(t => t.fase === 2);
+  $('pVal').innerHTML = val.map(t => tarjeta({ id: 'tema:' + t.id, titulo: t.titulo, texto: t.validar, fuente: t.fuente, responsable: t.responsable, confianza: t.confianza })).join('') || '<p class="empty">No hay temas con datos en validación.</p>';
+  $('pInf').innerHTML = inf.map(i => tarjeta({ id: 'inf:' + i.id, titulo: i.titulo, texto: i.nota, fuente: i.fuente })).join('') || '<p class="empty">No hay infografías con notas de validación.</p>';
+  $('pF2').innerHTML = f2.map(t => tarjeta({ id: 'tema:' + t.id, titulo: t.titulo, texto: t.descripcion, fuente: t.fuente, responsable: t.responsable, confianza: t.confianza, f2: true })).join('') || '<p class="empty">No hay temas de fase 2.</p>';
+  $('nVal').textContent = val.length; $('nInf').textContent = inf.length; $('nF2').textContent = f2.length;
+  document.querySelectorAll('.card .tog').forEach(b => b.onclick = () => probarEnChat(b.dataset.id, b.dataset.t));
+}
+pendientes();
+
 if (tts && tts.onvoiceschanged !== undefined) tts.onvoiceschanged = () => {};
 $('kbv').textContent = KB.version;
 $('ntemas').textContent = KB.temas.filter(t => !t.fase || t.fase === 1).length;
